@@ -85,6 +85,11 @@
 .option,.feedback { font-size: 17px; }
 
 .demo-toolbar,.demo-footer { font-size: 13px; }
+.room-canvas { position: relative; }
+.model-loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px 18px; color: #e8fbff; background: #10283c; text-align: center; font-size: 15px; font-weight: 700; }
+.model-load-button { margin-top: 10px; padding: 12px 20px; border: 1px solid #a4f2f0; border-radius: 4px; background: #7ae3e9; color: #10283c; font-size: 15px; font-weight: 700; cursor: pointer; }
+.model-load-button:hover { background: #b7f7f5; }
+.room-demo .toolbar-buttons button:disabled { opacity: .45; cursor: not-allowed; }
 .toolbar-buttons button,.axis-buttons button { font-size: 12px; }
 .spectrum-control span,.mode-hologram>span,.mode-hologram small,.eye-view>span { font-size: 12px; }
 .spectrum-demo>p,.demo-note,.slider-row label,.placement-controls label { font-size: 14px; }

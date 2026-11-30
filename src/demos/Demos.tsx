@@ -1,17 +1,31 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Canvas, ThreeEvent, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Box, Move3D, Rotate3D, Sun, ZoomIn } from 'lucide-react';
+import { Box3, Vector3 } from 'three';
 
 function webglAvailable(){try {const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch{return false}}
-function RoomScene({wire,lit,onInspect}:{wire:boolean;lit:boolean;onInspect:(name:string)=>void}){
- const objects:{name:string;position:[number,number,number];size:[number,number,number];color:string}[]=[
-  {name:'Table',position:[0,-.25,0],size:[1.8,.12,1.05],color:'#d6a46d'},
-  {name:'Sofa',position:[-1.25,-.45,-1.15],size:[1.45,.5,.65],color:'#5289a2'},
-  {name:'Display',position:[1.65,.3,-1.4],size:[.95,.65,.08],color:'#69d9df'},
-  {name:'Spatial object',position:[0,.45,0],size:[.47,.47,.47],color:'#ffb17e'},
- ];
- return <><color attach="background" args={['#0b1c2c']}/><ambientLight intensity={lit?.75:.2}/>{lit&&<pointLight position={[1,3,2]} intensity={28} color="#a8f4ff"/>}<mesh position={[0,-.84,0]} onClick={()=>onInspect('Floor')}><boxGeometry args={[5,.12,5]}/><meshStandardMaterial color="#254456" wireframe={wire}/></mesh><mesh position={[0,.65,-2.5]}><boxGeometry args={[5,3,.1]}/><meshStandardMaterial color="#183246" wireframe={wire}/></mesh><mesh position={[-2.5,.65,0]}><boxGeometry args={[.1,3,5]}/><meshStandardMaterial color="#1a394a" wireframe={wire}/></mesh>{objects.map(o=><mesh key={o.name} position={o.position} onClick={(e:ThreeEvent<MouseEvent>)=>{e.stopPropagation();onInspect(o.name)}}><boxGeometry args={o.size}/><meshStandardMaterial color={o.color} wireframe={wire}/></mesh>)}<gridHelper args={[5,10,'#3a7887','#24475a']} position={[0,-.77,0]}/></>
+const INTERIOR_MODEL = '/models/interior-demo.glb';
+function RoomScene({wire,lit,onInspect,onReady}:{wire:boolean;lit:boolean;onInspect:(name:string)=>void;onReady:()=>void}){
+ const {scene}=useGLTF(INTERIOR_MODEL);
+ const interior=useMemo(()=>{
+  const copy=scene.clone(true);
+  return copy;
+ },[scene]);
+ const bounds=useMemo(()=>{
+  interior.updateMatrixWorld(true);
+  return interior.children.map(child=>{
+   const box=new Box3().setFromObject(child);
+   return {position:box.getCenter(new Vector3()).toArray(),size:box.getSize(new Vector3()).toArray()};
+  }).filter(({size})=>size.every(value=>Number.isFinite(value)&&value>0));
+ },[interior]);
+ useEffect(()=>onReady(),[onReady]);
+ const inspect=(event:ThreeEvent<MouseEvent>)=>{
+  event.stopPropagation();
+  const name=event.object.name.replace(/\.\d{3}$/, '').replace(/_/g,' ').trim();
+  onInspect(name||'Interior object');
+ };
+ return <><color attach="background" args={['#10283c']}/><ambientLight intensity={lit?2.3:.15}/>{lit&&<><directionalLight position={[6,12,8]} intensity={3}/><directionalLight position={[-7,6,-8]} intensity={1.4}/></>}<mesh position={[.5,-.06,0]} rotation={[-Math.PI/2,0,0]} onClick={()=>onInspect('Floor')}><planeGeometry args={[8,10]}/><meshStandardMaterial color="#344a57" roughness={1}/></mesh><primitive object={interior} position={[-90,0,4]} onClick={inspect}/>{wire&&<group position={[-90,0,4]}>{bounds.map(({position,size},index)=><mesh key={index} position={position} raycast={()=>null}><boxGeometry args={size}/><meshBasicMaterial color="#7ce9ec" wireframe transparent opacity={0.8} depthTest={false}/></mesh>)}</group>}</>;
 }
 function FirstPersonLook(){
  const {camera,gl,invalidate}=useThree();
@@ -68,8 +82,8 @@ function FirstPersonLook(){
  },[camera,gl,invalidate]);
  return null;
 }
-export function RoomDemo(){const [wire,setWire]=useState(false),[lit,setLit]=useState(true),[first,setFirst]=useState(false),[selected,setSelected]=useState('Spatial object');const supported=useMemo(webglAvailable,[]);
- return <div className="demo-shell room-demo"><div className="demo-toolbar"><span className="live-label"><span/> LIVE 3D SCENE</span><div className="toolbar-buttons"><button aria-pressed={first} onClick={()=>setFirst(!first)}>{first?'Orbit view':'First-person view'}</button><button aria-pressed={wire} onClick={()=>setWire(!wire)}>Wireframe</button><button aria-pressed={!lit} onClick={()=>setLit(!lit)}><Sun size={14}/> Light</button></div></div><div className="room-canvas">{supported?<Suspense fallback={<div className="static-demo">Loading 3D scene…</div>}><Canvas camera={{position:first?[0,.2,1.8]:[4,2.7,4],fov:55}} key={first?'first':'orbit'}><RoomScene wire={wire} lit={lit} onInspect={setSelected}/>{first?<FirstPersonLook/>:<OrbitControls enablePan enableZoom minDistance={1} maxDistance={11} target={[0,0,0]} maxPolarAngle={Math.PI/2.1}/>}</Canvas></Suspense>:<div className="static-demo"><Box size={54}/><strong>3D preview unavailable</strong><p>A virtual room is built from geometry, materials, lighting, and a camera. Try this demo in a browser with WebGL enabled.</p></div>}</div><div className="demo-footer"><span><Rotate3D size={15}/> {first?'Drag to look around · Select Orbit view to return':'Drag to rotate · Scroll to zoom · Click an object'}</span><span>Inspecting: <strong>{selected}</strong></span></div></div>
+export function RoomDemo(){const [wire,setWire]=useState(false),[lit,setLit]=useState(true),[first,setFirst]=useState(false),[selected,setSelected]=useState('Interior');const [load,setLoad]=useState(false),[ready,setReady]=useState(false);const supported=useMemo(webglAvailable,[]);
+ return <div className="demo-shell room-demo" data-model-ready={ready}><div className="demo-toolbar"><span className="live-label"><span/> LIVE 3D SCENE · INTERIOR</span><div className="toolbar-buttons"><button aria-pressed={first} onClick={()=>setFirst(!first)} disabled={!ready}>{first?'Orbit view':'First-person view'}</button><button aria-pressed={wire} onClick={()=>setWire(!wire)} disabled={!ready}>Wireframe</button><button aria-pressed={!lit} onClick={()=>setLit(!lit)} disabled={!ready}><Sun size={14}/> Light</button></div></div><div className="room-canvas">{supported?(load?<><Canvas frameloop="demand" dpr={[1,1.5]} camera={{position:first?[0,1.65,1.7]:[8,6,10],fov:55}} key={first?'first':'orbit'}><Suspense fallback={null}><RoomScene wire={wire} lit={lit} onInspect={setSelected} onReady={()=>setReady(true)}/></Suspense>{first?<FirstPersonLook/>:<OrbitControls enablePan enableZoom minDistance={2} maxDistance={32} target={[0,1,0]} maxPolarAngle={Math.PI/2.02}/>}</Canvas>{!ready&&<div className="model-loading" role="status">Loading interior model…</div>}</>:<div className="static-demo"><Box size={54}/><strong>Explore the interior</strong><p>Load your 3D model to rotate the furnished rooms and inspect individual objects. The browser copy is about 27 MB, so it may take a moment.</p><button className="model-load-button" onClick={()=>setLoad(true)}>Load 3D interior</button></div>):<div className="static-demo"><Box size={54}/><strong>3D preview unavailable</strong><p>Try this demo in a browser with WebGL enabled.</p></div>}</div><div className="demo-footer"><span><Rotate3D size={15}/> {first?'Drag to look around · Select Orbit view to return':'Drag to rotate · Scroll to zoom · Click an object'}</span><span>Inspecting: <strong>{selected}</strong></span></div></div>
 }
 export function SpectrumDemo(){const [value,setValue]=useState(20);const label=value<20?'Physical world':value<45?'Augmented reality':value<72?'Mixed reality':'Virtual reality';return <div className="demo-shell spectrum-demo"><div className="spectrum-visual" style={{'--mix':value/100,'--mix-pct':`${value}%`} as React.CSSProperties}><div className="scene-window"><div className="scene-sun"/><div className="scene-building b1"/><div className="scene-building b2"/><div className="scene-ground"/><div className="virtual-orb">◇</div><div className="virtual-grid"/></div><div className="spectrum-label">{label}</div></div><div className="spectrum-control"><span>PHYSICAL</span><input aria-label="Reality to virtuality" type="range" min="0" max="100" value={value} onChange={e=>setValue(+e.target.value)}/><span>VIRTUAL</span></div><p>{value<20?'The environment is seen directly.':value<45?'Digital content appears over a view of the physical world.':value<72?'Digital content can respond to mapped physical space.':'The view is primarily a simulated environment.'}</p></div>}
 export function ModeDemo(){const [mode,setMode]=useState<'AR'|'VR'>('AR');return <div className={`demo-shell mode-demo ${mode.toLowerCase()}`}><div className="mode-switch" role="group" aria-label="Experience mode"><button aria-pressed={mode==='AR'} onClick={()=>setMode('AR')}>AR view</button><button aria-pressed={mode==='VR'} onClick={()=>setMode('VR')}>VR view</button></div><div className="mode-scene"><div className="mode-backdrop"><div className="mode-window"/><div className="mode-table"/><div className="mode-vase"/></div><div className="mode-hologram"><span>01</span><div className="holo-cube">◇</div><small>SPATIAL MODEL</small></div></div><div className="demo-footer"><span>{mode==='AR'?'A digital model is placed in the physical scene.':'The surrounding scene is replaced by a simulated world.'}</span><strong>{mode} MODE</strong></div></div>}

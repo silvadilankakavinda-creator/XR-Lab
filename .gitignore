@@ -5,3 +5,4 @@ dist/
 .edge-test/
 *.tsbuildinfo
 *.local
+public/models/Interior 1.glb

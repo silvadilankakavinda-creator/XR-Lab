@@ -26,6 +26,8 @@ try {
   await page.getByRole('button', { name: 'Increase lesson text size' }).click();
   const largerSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
   assert(largerSize > defaultSize, 'Reading size control did not enlarge text');
+  await page.locator('.room-demo').getByRole('button', { name: 'Load 3D interior' }).click();
+  await page.locator('.room-demo[data-model-ready="true"]').waitFor({ state: 'visible', timeout: 120000 });
   await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).click();
   assert(await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).getAttribute('aria-pressed') === 'true', '3D wireframe toggle failed');
   await page.locator('.room-demo').getByRole('button', { name: 'First-person view' }).click();
