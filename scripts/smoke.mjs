@@ -20,18 +20,27 @@ try {
 
   await page.goto(`${origin}/lesson/introduction-to-immersive-technologies`, { waitUntil: 'domcontentloaded' });
   assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Lesson missing');
+  const firstParagraph = page.locator('.lesson-text-block p').first();
+  const defaultSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+  assert(defaultSize >= 20, `Lesson reading text is too small: ${defaultSize}px`);
+  await page.getByRole('button', { name: 'Increase lesson text size' }).click();
+  const largerSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+  assert(largerSize > defaultSize, 'Reading size control did not enlarge text');
   await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).click();
   assert(await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).getAttribute('aria-pressed') === 'true', '3D wireframe toggle failed');
   await page.locator('.room-demo').getByRole('button', { name: 'First-person view' }).click();
   assert(await page.locator('.room-demo').getByRole('button', { name: 'Orbit view' }).count() === 1, 'First-person switch failed');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.room-canvas canvas')).cursor === 'grab');
   const canvas = page.locator('.room-canvas canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const beforeLook = await canvas.screenshot();
   const bounds = await canvas.boundingBox();
   assert(bounds, '3D canvas missing');
-  const beforeLook = await canvas.screenshot();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width / 2 + 60, bounds.y + bounds.height / 2 + 20, { steps: 5 });
   await page.mouse.up();
+  await page.waitForTimeout(180);
   const afterLook = await canvas.screenshot();
   assert(!beforeLook.equals(afterLook), 'Dragging did not change the first-person view');
   assert(await page.evaluate(() => document.pointerLockElement === null), 'First-person view captured the pointer');
@@ -60,6 +69,8 @@ try {
   await page.getByRole('button', { name: 'See results' }).click();
   assert(await page.getByText('Assessment complete').count() === 1, 'Assessment result missing');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  assert(await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize)) === largerSize, 'Reading size did not persist');
+  await page.getByRole('button', { name: 'Decrease lesson text size' }).click();
   assert(await page.getByRole('button', { name: /Lesson completed/i }).count() === 1, 'Lesson completion did not persist after assessment');
 
   await page.goto(`${origin}/dashboard`, { waitUntil: 'domcontentloaded' });

@@ -23,6 +23,7 @@ With the dev server running, run `npm run smoke` to check routes, lesson complet
 - `src/lib/storage.ts` handles browser-local progress, scores, checklist items, and notebook data.
 - `src/styles.css` contains the base layouts; `src/refresh.css` defines the color palette, page accents, and interaction states.
 - `src/components/Reveal.tsx` provides scroll entrance motion and respects reduced-motion preferences.
+- `src/readability.css` sets the larger site-wide text scale. Lesson readers can choose 100–130% text size with the A- / A+ controls; that preference is saved in LocalStorage.
 
 There is no account or backend. Data is stored in this browser's LocalStorage. Clearing browser data or switching devices will remove that progress. The storage hook and lesson registry provide clear integration points for a future account and content service.
 

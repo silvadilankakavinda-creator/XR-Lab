@@ -1,0 +1,128 @@
+/* A comfortable default scale for classroom screens and laptop reading. */
+.main-nav a { font-size: 15px; }
+.header-cta,.text-link { font-size: 15px; }
+.brand-name { font-size: 16px; }
+.brand-name span { font-size: 10px; }
+.section-kicker,.eyebrow { font-size: 13px; letter-spacing: .14em; }
+.button { font-size: 15px; }
+.home-hero .hero-kicker { font-size: 13px; }
+.hero-intro { font-size: 19px; line-height: 1.75; }
+.hero-index { font-size: 12px; }
+.intro-strip span { font-size: 12px; }
+.intro-strip p { font-size: 17px; }
+.section-heading>p,.worlds-grid>div>p:not(.section-kicker) { font-size: 18px; }
+.roadmap-row small { font-size: 13px; }
+.roadmap-row h3 { font-size: 25px; }
+.roadmap-row p { font-size: 16px; }
+.mode-tabs button { font-size: 15px; }
+.world-description span { font-size: 12px; }
+.world-description p { font-size: 16px; }
+.featured-copy>span:first-child,.featured-action { font-size: 13px; }
+.featured-copy p { font-size: 16px; }
+.progress-feature p,.question-feature p { font-size: 15px; }
+.progress-feature a,.question-feature a { font-size: 15px; }
+.footer-grid p,.footer-grid a { font-size: 15px; }
+.footer-label { font-size: 12px; }
+.footer-bottom { font-size: 13px; }
+
+.page-hero p:not(.section-kicker) { font-size: 19px; }
+.curriculum-aside>span { font-size: 12px; }
+.curriculum-aside a,.curriculum-aside a span { font-size: 15px; }
+.week-heading>span { font-size: 13px; }
+.week-heading p { font-size: 16px; }
+.lesson-row-meta { font-size: 13px; }
+.lesson-row h3 { font-size: 22px; }
+.lesson-row p { font-size: 15px; }
+.complete-badge { font-size: 13px; }
+
+.dashboard-progress-top { font-size: 13px; }
+.dashboard-progress p { font-size: 16px; }
+.continue-row small { font-size: 13px; }
+.continue-row p { font-size: 16px; }
+.dashboard-side-panel>span { font-size: 12px; }
+.dashboard-side-panel p { font-size: 15px; }
+.checklist button { font-size: 16px; }
+
+.editor-heading { font-size: 13px; }
+.note-editor label { font-size: 13px; }
+.note-editor input,.note-editor select,.note-editor textarea,.search-box input { font-size: 16px; }
+.export-buttons button,.note-actions button { font-size: 14px; }
+.note-top { font-size: 12px; }
+.note-item p { font-size: 16px; }
+.empty-notes p { font-size: 16px; }
+
+.back-link { font-size: 13px; }
+.lesson-hero-copy>p:not(.section-kicker) { font-size: 20px; }
+.lesson-meta { font-size: 13px; }
+.objectives-grid>span { font-size: 13px; }
+.objectives-grid li { font-size: 17px; line-height: 1.5; }
+.toc>span,.reading-indicator>span { font-size: 12px; }
+.toc a { font-size: 16px; line-height: 1.45; padding-top: 12px; padding-bottom: 12px; }
+.toc small { font-size: 14px; }
+.lesson-section-intro>p { font-size: calc(23px * var(--reader-scale, 1)); line-height: 1.65; }
+.lesson-text-block h3,.block-heading h3,.activity-block h3,.references-block h3,.lesson-callout h3 { font-size: 30px; }
+.lesson-text-block p,.markdown-block p { font-size: calc(20px * var(--reader-scale, 1)); line-height: 1.8; }
+.block-heading>span { font-size: 13px; }
+.block-heading p { font-size: calc(17px * var(--reader-scale, 1)); }
+.lesson-diagram figcaption { font-size: 14px; }
+.diagram-node span,.diagram-node strong { font-size: 12px; }
+.lesson-callout>span,.activity-block>span,.expander-block summary span,.checkpoint-block>span { font-size: 12px; }
+.lesson-callout p,.expander-block>p { font-size: calc(17px * var(--reader-scale, 1)); }
+.comparison-scroll th,.comparison-scroll td { font-size: 15px; }
+.comparison-scroll thead th { font-size: 13px; }
+.case-item span { font-size: 12px; }
+.case-item p { font-size: calc(16px * var(--reader-scale, 1)); }
+.case-item small { font-size: 14px; }
+.activity-block li { font-size: calc(17px * var(--reader-scale, 1)); }
+.activity-block a,.references-block a { font-size: 15px; }
+.references-block li span { font-size: 14px; }
+.expander-block summary small,.checkpoint-options button,.checkpoint-block>p { font-size: 15px; }
+.lesson-end>span,.lesson-next>span { font-size: 12px; }
+.lesson-end p,.lesson-next p,.lesson-next a { font-size: 16px; }
+.assessment-section .section-lead { font-size: 18px; }
+.assessment-top { font-size: 13px; }
+.assessment-panel h3 { font-size: 29px; }
+.option,.feedback { font-size: 17px; }
+
+.demo-toolbar,.demo-footer { font-size: 13px; }
+.toolbar-buttons button,.axis-buttons button { font-size: 12px; }
+.spectrum-control span,.mode-hologram>span,.mode-hologram small,.eye-view>span { font-size: 12px; }
+.spectrum-demo>p,.demo-note,.slider-row label,.placement-controls label { font-size: 14px; }
+.placement-hint,.dof-caption { font-size: 12px; }
+
+.text-size-control { border-top: 1px solid #d0d3e5; margin-top: 24px; padding-top: 20px; }
+.text-size-control>span { display: block; color: #66718d; font-size: 12px; font-weight: 800; letter-spacing: .11em; }
+.text-size-control>div { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.text-size-control button { min-width: 43px; min-height: 38px; border: 1px solid #aea8d8; background: #f3f0ff; color: #5744b0; border-radius: 4px; font-size: 17px; font-weight: 700; }
+.text-size-control button:hover:not(:disabled) { background: #dfd8ff; }
+.text-size-control button:disabled { opacity: .45; cursor: not-allowed; }
+.text-size-control strong { min-width: 54px; text-align: center; color: #202656; font-size: 15px; }
+
+@media (min-width: 1051px) {
+  .lesson-layout { grid-template-columns: 260px minmax(0,1fr); gap: 65px; }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .lesson-layout { grid-template-columns: 220px minmax(0,1fr); gap: 35px; }
+}
+@media (max-width: 760px) {
+  .lesson-layout { grid-template-columns: 1fr; }
+  .toc-toggle { font-size: 14px; }
+  .text-size-control { margin-top: 18px; }
+  .objectives-grid li { font-size: 16px; }
+  .demo-toolbar,.demo-footer { font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .hero-intro { font-size: 17px; }
+  .home-hero .hero-kicker { font-size: 11px; }
+  .hero-index { font-size: 10px; }
+  .section-kicker,.eyebrow { font-size: 12px; }
+  .page-hero p:not(.section-kicker) { font-size: 17px; }
+  .roadmap-row h3 { font-size: 17px; }
+  .lesson-row h3 { font-size: 18px; }
+  .lesson-meta { font-size: 12px; }
+  .lesson-section-intro>p { font-size: calc(19px * var(--reader-scale, 1)); }
+  .lesson-text-block p,.markdown-block p { font-size: calc(18px * var(--reader-scale, 1)); }
+  .lesson-text-block h3,.block-heading h3 { font-size: 25px; }
+  .assessment-panel h3 { font-size: 24px; }
+  .option { font-size: 15px; }
+}
