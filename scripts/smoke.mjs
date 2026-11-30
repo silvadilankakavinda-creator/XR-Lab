@@ -1,0 +1,98 @@
+import { chromium } from 'playwright-core';
+
+const browser = await chromium.launch({
+  channel: process.env.XR_TEST_BROWSER_CHANNEL || 'chrome',
+  headless: true,
+  args: ['--no-sandbox', '--disable-gpu'],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const origin = process.env.XR_TEST_URL || 'http://127.0.0.1:5173';
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+
+try {
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  assert(await page.getByRole('heading', { name: /Beyond.*the Screen/i }).count() === 1, 'Homepage heading missing');
+
+  await page.goto(`${origin}/curriculum`, { waitUntil: 'domcontentloaded' });
+  assert(await page.getByText('AR/VR Fundamentals').count() > 0, 'Curriculum missing Week 01');
+
+  await page.goto(`${origin}/lesson/introduction-to-immersive-technologies`, { waitUntil: 'domcontentloaded' });
+  assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Lesson missing');
+  await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).click();
+  assert(await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).getAttribute('aria-pressed') === 'true', '3D wireframe toggle failed');
+  await page.locator('.room-demo').getByRole('button', { name: 'First-person view' }).click();
+  assert(await page.locator('.room-demo').getByRole('button', { name: 'Orbit view' }).count() === 1, 'First-person switch failed');
+  const canvas = page.locator('.room-canvas canvas');
+  const bounds = await canvas.boundingBox();
+  assert(bounds, '3D canvas missing');
+  const beforeLook = await canvas.screenshot();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 60, bounds.y + bounds.height / 2 + 20, { steps: 5 });
+  await page.mouse.up();
+  const afterLook = await canvas.screenshot();
+  assert(!beforeLook.equals(afterLook), 'Dragging did not change the first-person view');
+  assert(await page.evaluate(() => document.pointerLockElement === null), 'First-person view captured the pointer');
+  await page.locator('.dof-demo').getByRole('button', { name: '3DoF' }).click();
+  assert(await page.locator('.dof-demo').getByRole('button', { name: 'X translation' }).isDisabled(), '3DoF controls failed');
+  await page.locator('.placement-stage').click({ position: { x: 200, y: 180 } });
+  await page.getByText('Object anchored in simulation').waitFor({ state: 'visible' });
+  await page.locator('.room-demo').getByRole('button', { name: 'Orbit view' }).click();
+  await page.locator('.mode-demo').getByRole('button', { name: 'VR view' }).click();
+  assert(await page.locator('.mode-demo').getByRole('button', { name: 'VR view' }).getAttribute('aria-pressed') === 'true', 'AR/VR switch failed');
+  await page.locator('.checkpoint-block').first().getByRole('button').first().click();
+  assert(await page.locator('.checkpoint-block').first().getByText('Exactly.').count() === 1, 'Inline checkpoint feedback missing');
+  await page.locator('.expander-block').first().locator('summary').click();
+  assert(await page.locator('.expander-block').first().getAttribute('open') !== null, 'Technical expander failed');
+  await page.getByRole('button', { name: /Mark as complete/i }).click();
+
+  await page.locator('#assessment').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: /A simulated environment that responds/i }).click();
+  await page.getByRole('button', { name: /Check answer/i }).click();
+  assert(await page.getByText('Correct.', { exact: true }).count() === 1, 'Assessment feedback missing');
+  for (let i = 1; i < 15; i++) {
+    await page.getByRole('button', { name: 'Next question' }).click();
+    await page.locator('.option').first().click();
+    await page.getByRole('button', { name: /Check answer/i }).click();
+  }
+  await page.getByRole('button', { name: 'See results' }).click();
+  assert(await page.getByText('Assessment complete').count() === 1, 'Assessment result missing');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  assert(await page.getByRole('button', { name: /Lesson completed/i }).count() === 1, 'Lesson completion did not persist after assessment');
+
+  await page.goto(`${origin}/dashboard`, { waitUntil: 'domcontentloaded' });
+  assert(await page.getByText('1 / 14 LESSONS').count() === 1, 'Dashboard progress missing');
+  assert(await page.getByText(/\/ 15/).count() > 0, 'Saved assessment score missing');
+
+  await page.goto(`${origin}/notebook`, { waitUntil: 'domcontentloaded' });
+  await page.getByLabel('TITLE').fill('Placement accuracy question');
+  await page.getByLabel('YOUR THINKING').fill('How much does poor lighting change placement error?');
+  await page.getByRole('button', { name: /Save note/i }).click();
+  await page.reload();
+  assert(await page.getByRole('heading', { name: 'Placement accuracy question' }).count() === 1, 'Notebook note did not persist');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['/', '/curriculum', '/dashboard', '/notebook', '/lesson/introduction-to-immersive-technologies']) {
+    await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(700);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 1) console.log('Overflow detail', route, overflow, await page.evaluate(() => [...document.querySelectorAll('body *')].map(e => ({ tag: e.tagName, cls: String(e.className?.baseVal ?? e.className), right: Math.round(e.getBoundingClientRect().right) })).filter(e => e.right > innerWidth + 1).slice(0, 12)));
+    assert(overflow <= 1, `Horizontal overflow on ${route}: ${overflow}px`);
+  }
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  assert(await page.getByRole('navigation', { name: 'Main navigation' }).isVisible(), 'Mobile menu did not open');
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  assert(!(await page.getByRole('navigation', { name: 'Main navigation' }).isVisible()), 'Mobile menu did not close');
+  assert(await page.getByRole('heading', { name: /Beyond.*the Screen/i }).evaluate(element => getComputedStyle(element).fontFamily.includes('Poppins')), 'Poppins display font missing');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert(await page.locator('.art-orbit').evaluate(element => getComputedStyle(element).animationName === 'none'), 'Reduced motion preference ignored');
+
+  assert(errors.length === 0, `Browser errors: ${errors.join(' | ')}`);
+  console.log('Smoke test passed: routes, demos, assessment, persistence, mobile layout, font and reduced motion.');
+} finally {
+  await browser.close();
+}

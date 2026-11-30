@@ -1,0 +1,25 @@
+import { lesson01, type LessonSection } from './lesson01';
+export type LessonMeta = { id: string; week: number; order: number; title: string; duration: number; description: string; available: boolean; content?:LessonSection[] };
+export const weeks = [
+  { number: 1, title: 'AR/VR Fundamentals', theme: 'Foundations', objective: 'Explain the technologies, the hardware, and the human factors behind immersive experiences.' },
+  { number: 2, title: '3D Geometry & Spatial Computing', theme: 'Space', objective: 'Work with coordinate systems, transforms, 3D assets, and spatial data.' },
+  { number: 3, title: 'AR/VR Application Development', theme: 'Build', objective: 'Prototype interaction, rendering, and application workflows.' },
+  { number: 4, title: 'Research & Experimentation', theme: 'Investigate', objective: 'Frame a question, design an experiment, and communicate findings.' },
+];
+export const lessons: LessonMeta[] = [
+  { id:'introduction-to-immersive-technologies', week:1, order:1, title:'Introduction to Immersive Technologies', duration:28, description:'A field guide to AR, VR, MR, and XR—and the questions researchers ask about them.', available:true, content:lesson01 },
+  { id:'hardware-and-headsets', week:1, order:2, title:'Hardware and VR Headsets', duration:22, description:'Displays, optics, sensors, and the devices that bring virtual worlds to life.', available:false },
+  { id:'tracking-and-degrees-of-freedom', week:1, order:3, title:'Tracking and Degrees of Freedom', duration:20, description:'How systems estimate orientation and position in space.', available:false },
+  { id:'how-virtual-reality-works', week:1, order:4, title:'How Virtual Reality Works', duration:24, description:'A closer look at the real-time VR pipeline.', available:false },
+  { id:'how-augmented-reality-works', week:1, order:5, title:'How Augmented Reality Works', duration:24, description:'Tracking, mapping, anchors, and believable overlays.', available:false },
+  { id:'human-perception-and-immersion', week:1, order:6, title:'Human Perception and Immersion', duration:25, description:'Perception, presence, comfort, and human-centered design.', available:false },
+  { id:'weekly-review', week:1, order:7, title:'Weekly Review and Discussion', duration:18, description:'Connect the concepts and discuss open questions.', available:false },
+  { id:'coordinates-and-transforms', week:2, order:1, title:'Coordinates and Transforms', duration:26, description:'Make sense of position, rotation, and scale in 3D.', available:false },
+  { id:'meshes-materials-and-light', week:2, order:2, title:'Meshes, Materials and Light', duration:25, description:'The building blocks of a rendered scene.', available:false },
+  { id:'spatial-mapping', week:2, order:3, title:'Spatial Mapping', duration:24, description:'Represent and reason about physical space.', available:false },
+  { id:'interactive-scene-design', week:3, order:1, title:'Interactive Scene Design', duration:27, description:'Create a useful spatial interaction prototype.', available:false },
+  { id:'performance-and-comfort', week:3, order:2, title:'Performance and Comfort', duration:25, description:'Build for responsiveness and human comfort.', available:false },
+  { id:'research-methods', week:4, order:1, title:'Research Methods for XR', duration:29, description:'Turn an idea into a testable study.', available:false },
+  { id:'experiments-and-evidence', week:4, order:2, title:'Experiments and Evidence', duration:30, description:'Measure outcomes and interpret results carefully.', available:false },
+];
+export const firstLesson = lessons[0];

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.npm-cache/
+.chrome-test/
+.edge-test/
+*.tsbuildinfo
+*.local
