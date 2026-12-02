@@ -1,12 +1,15 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useState, type PointerEvent } from 'react';
-import { Circle, Highlighter, MessageSquareText, MousePointer2, RectangleHorizontal, Trash2, Undo2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Circle, Eraser, GripVertical, Highlighter, MessageSquareText, MousePointer2, Move, RectangleHorizontal, Trash2, Undo2, X } from 'lucide-react';
 import { useStoredState } from '../lib/storage';
 
 type Anchor = { section: string; start: number[]; end: number[]; startOffset: number; endOffset: number; quote: string };
 type Shape = { id: string; kind: 'rectangle' | 'circle' | 'arrow'; x1: number; y1: number; x2: number; y2: number };
 type Note = { id: string; text: string; quote: string; created: string };
 type StudyData = { highlights: (Anchor & { id: string })[]; notes: Note[]; shapes: Shape[] };
+type Tool = Shape['kind'] | 'move' | 'erase';
+type Position = { x: number; y: number };
+type MovingShape = { original: Shape; start: Position; current: Position };
 const empty: StudyData = { highlights: [], notes: [], shapes: [] };
 
 function pathFrom(root: Node, node: Node): number[] {
@@ -36,8 +39,13 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
   const [data, setData] = useStoredState<StudyData>(`xr-lab-study-${lessonId}`, empty);
   const [article, setArticle] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
-  const [tool, setTool] = useState<Shape['kind'] | null>(null);
+  const [tool, setTool] = useState<Tool | null>(null);
   const [draft, setDraft] = useState<Shape | null>(null);
+  const [moving, setMoving] = useState<MovingShape | null>(null);
+  const [savedPosition, setSavedPosition] = useStoredState<Position | null>('xr-lab-study-toolbar-position-v1', null);
+  const [dragPosition, setDragPosition] = useState<Position | null>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const toolbarDrag = useRef<{ start: Position; base: Position } | null>(null);
   const [noteText, setNoteText] = useState('');
   const [quote, setQuote] = useState('');
   const [message, setMessage] = useState('');
@@ -85,20 +93,41 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
   };
   const point = (event: PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    return { x: Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100)), y: Math.max(0, event.clientY - rect.top) };
+    return { x: Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100)), y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)) };
+  };
+  const translated = (item: Shape, dx: number, dy: number): Shape => {
+    const x = Math.max(-Math.min(item.x1, item.x2), Math.min(100 - Math.max(item.x1, item.x2), dx));
+    const y = Math.max(-Math.min(item.y1, item.y2), Math.min((article?.clientHeight ?? 0) - Math.max(item.y1, item.y2), dy));
+    return { ...item, x1: item.x1 + x, x2: item.x2 + x, y1: item.y1 + y, y2: item.y2 + y };
   };
   const pointerDown = (event: PointerEvent<SVGSVGElement>) => {
     if (!tool || event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
     const p = point(event);
+    if (tool === 'move' || tool === 'erase') {
+      const id = (event.target as Element).closest('[data-shape-id]')?.getAttribute('data-shape-id');
+      const target = data.shapes.find(item => item.id === id);
+      if (!target) return;
+      if (tool === 'erase') { setData(current => ({ ...current, shapes: current.shapes.filter(item => item.id !== id) })); return; }
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setMoving({ original: target, start: p, current: p });
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
     setDraft({ id: crypto.randomUUID(), kind: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y });
   };
   const pointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    if (moving) { setMoving({ ...moving, current: point(event) }); return; }
     if (!draft) return;
     const p = point(event);
     setDraft({ ...draft, x2: p.x, y2: p.y });
   };
   const pointerUp = (event: PointerEvent<SVGSVGElement>) => {
+    if (moving) {
+      const p = point(event), dx = p.x - moving.start.x, dy = p.y - moving.start.y;
+      setData(current => ({ ...current, shapes: current.shapes.map(item => item.id === moving.original.id ? translated(item, dx, dy) : item) }));
+      setMoving(null);
+      return;
+    }
     if (!draft) return;
     const p = point(event);
     if (Math.abs(p.x - draft.x1) > 1 || Math.abs(p.y - draft.y1) > 8)
@@ -106,23 +135,54 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
     setDraft(null);
   };
   const shape = (item: Shape) => item.kind === 'rectangle'
-    ? <rect key={item.id} x={`${Math.min(item.x1, item.x2)}%`} y={Math.min(item.y1, item.y2)} width={`${Math.abs(item.x2 - item.x1)}%`} height={Math.abs(item.y2 - item.y1)} />
+    ? <rect key={item.id} data-shape-id={item.id} x={`${Math.min(item.x1, item.x2)}%`} y={Math.min(item.y1, item.y2)} width={`${Math.abs(item.x2 - item.x1)}%`} height={Math.abs(item.y2 - item.y1)} />
     : item.kind === 'circle'
-      ? <ellipse key={item.id} cx={`${(item.x1 + item.x2) / 2}%`} cy={(item.y1 + item.y2) / 2} rx={`${Math.abs(item.x2 - item.x1) / 2}%`} ry={Math.abs(item.y2 - item.y1) / 2} />
-      : <line key={item.id} x1={`${item.x1}%`} y1={item.y1} x2={`${item.x2}%`} y2={item.y2} markerEnd="url(#study-arrow)" />;
+      ? <ellipse key={item.id} data-shape-id={item.id} cx={`${(item.x1 + item.x2) / 2}%`} cy={(item.y1 + item.y2) / 2} rx={`${Math.abs(item.x2 - item.x1) / 2}%`} ry={Math.abs(item.y2 - item.y1) / 2} />
+      : <line key={item.id} data-shape-id={item.id} x1={`${item.x1}%`} y1={item.y1} x2={`${item.x2}%`} y2={item.y2} markerEnd="url(#study-arrow)" />;
+  const preview = (item: Shape) => moving?.original.id === item.id
+    ? translated(item, moving.current.x - moving.start.x, moving.current.y - moving.start.y)
+    : item;
+  const clampToolbar = (position: Position): Position => {
+    const rect = toolbarRef.current?.getBoundingClientRect();
+    return { x: Math.max(8, Math.min(position.x, innerWidth - (rect?.width ?? 350) - 8)), y: Math.max(8, Math.min(position.y, innerHeight - (rect?.height ?? 60) - 8)) };
+  };
+  const beginToolbarDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const rect = toolbarRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    toolbarDrag.current = { start: { x: event.clientX, y: event.clientY }, base: { x: rect.left, y: rect.top } };
+    event.preventDefault();
+  };
+  const moveToolbar = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!toolbarDrag.current) return;
+    const { start, base } = toolbarDrag.current;
+    setDragPosition(clampToolbar({ x: base.x + event.clientX - start.x, y: base.y + event.clientY - start.y }));
+  };
+  const endToolbarDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!toolbarDrag.current) return;
+    const { start, base } = toolbarDrag.current;
+    setSavedPosition(clampToolbar({ x: base.x + event.clientX - start.x, y: base.y + event.clientY - start.y }));
+    setDragPosition(null);
+    toolbarDrag.current = null;
+  };
+  const position = dragPosition ?? savedPosition;
 
   return <>
-    {article && createPortal(<svg className={`study-draw-layer${tool ? ' drawing' : ''}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} aria-hidden="true">
+    {article && createPortal(<svg className={`study-draw-layer${tool && tool !== 'move' && tool !== 'erase' ? ' drawing' : tool ? ' editing' : ''}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} aria-hidden="true">
       <defs><marker id="study-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" /></marker></defs>
-      <g>{data.shapes.map(shape)}{draft && shape(draft)}</g>
+      <g>{data.shapes.map(item => shape(preview(item)))}{draft && shape(draft)}</g>
     </svg>, article)}
-    <div className="study-tools" aria-label="Study tools">
+    <div ref={toolbarRef} className={`study-tools${position && position.y < innerHeight / 2 ? ' panel-below' : ''}`} style={position ? { left: clampToolbar(position).x, top: clampToolbar(position).y, right: 'auto', bottom: 'auto' } : undefined} aria-label="Study tools">
       <div className="study-toolbar">
+        <button type="button" className="study-drag-handle" aria-label="Move study tools" title="Drag to move study tools" onPointerDown={beginToolbarDrag} onPointerMove={moveToolbar} onPointerUp={endToolbarDrag} onPointerCancel={endToolbarDrag}><GripVertical size={19}/></button>
         <span>STUDY TOOLS</span>
         <button type="button" onMouseDown={event => event.preventDefault()} onClick={highlight} title="Highlight selected text"><Highlighter size={18}/> Highlight</button>
         <button type="button" onMouseDown={event => event.preventDefault()} onClick={startNote} title="Write a note"><MessageSquareText size={18}/> Note</button>
         {(['rectangle', 'circle', 'arrow'] as const).map(kind => <button key={kind} type="button" aria-label={`Draw ${kind}`} aria-pressed={tool === kind} onClick={() => { setTool(tool === kind ? null : kind); setOpen(false); setMessage(tool === kind ? '' : `Drag over the lesson to draw a ${kind}.`); }} title={`Draw ${kind}`}>{kind === 'rectangle' ? <RectangleHorizontal size={18}/> : kind === 'circle' ? <Circle size={18}/> : <MousePointer2 size={18}/>}</button>)}
-        {tool && <button type="button" onClick={() => setTool(null)} title="Finish drawing"><X size={18}/> Done</button>}
+        <button type="button" aria-label="Move shapes" aria-pressed={tool === 'move'} title="Drag a shape to move it" onClick={() => { setTool(tool === 'move' ? null : 'move'); setMessage('Drag a shape to move it.'); }}><Move size={18}/></button>
+        <button type="button" aria-label="Erase shapes" aria-pressed={tool === 'erase'} title="Click a shape to erase it" onClick={() => { setTool(tool === 'erase' ? null : 'erase'); setMessage('Click a shape to erase it.'); }}><Eraser size={18}/></button>
+        {tool && <button type="button" onClick={() => { setTool(null); setMessage(''); }} title="Finish editing"><X size={18}/> Done</button>}
         <button type="button" onClick={() => setOpen(!open)} aria-label="Show saved study notes">{data.notes.length + data.highlights.length + data.shapes.length}</button>
       </div>
       {message && <div className="study-message" role="status">{message}</div>}
