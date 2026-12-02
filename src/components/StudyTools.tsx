@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Circle, Eraser, GripVertical, Highlighter, MessageSquareText, MousePointer2, Move, RectangleHorizontal, Trash2, Undo2, X } from 'lucide-react';
+import { Circle, Eraser, GripVertical, Highlighter, Maximize2, MessageSquareText, Minus, MousePointer2, Move, RectangleHorizontal, Trash2, Undo2, X } from 'lucide-react';
 import { useStoredState } from '../lib/storage';
 
 type Anchor = { section: string; start: number[]; end: number[]; startOffset: number; endOffset: number; quote: string };
@@ -43,6 +43,7 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
   const [draft, setDraft] = useState<Shape | null>(null);
   const [moving, setMoving] = useState<MovingShape | null>(null);
   const [savedPosition, setSavedPosition] = useStoredState<Position | null>('xr-lab-study-toolbar-position-v1', null);
+  const [minimized, setMinimized] = useStoredState<boolean>('xr-lab-study-toolbar-minimized-v1', false);
   const [dragPosition, setDragPosition] = useState<Position | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const toolbarDrag = useRef<{ start: Position; base: Position } | null>(null);
@@ -138,7 +139,10 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
     ? <rect key={item.id} data-shape-id={item.id} x={`${Math.min(item.x1, item.x2)}%`} y={Math.min(item.y1, item.y2)} width={`${Math.abs(item.x2 - item.x1)}%`} height={Math.abs(item.y2 - item.y1)} />
     : item.kind === 'circle'
       ? <ellipse key={item.id} data-shape-id={item.id} cx={`${(item.x1 + item.x2) / 2}%`} cy={(item.y1 + item.y2) / 2} rx={`${Math.abs(item.x2 - item.x1) / 2}%`} ry={Math.abs(item.y2 - item.y1) / 2} />
-      : <line key={item.id} data-shape-id={item.id} x1={`${item.x1}%`} y1={item.y1} x2={`${item.x2}%`} y2={item.y2} markerEnd="url(#study-arrow)" />;
+      : <g key={item.id} data-shape-id={item.id}>
+          <line x1={`${item.x1}%`} y1={item.y1} x2={`${item.x2}%`} y2={item.y2} markerEnd="url(#study-arrow)" />
+          <line className="study-arrow-hit" x1={`${item.x1}%`} y1={item.y1} x2={`${item.x2}%`} y2={item.y2} />
+        </g>;
   const preview = (item: Shape) => moving?.original.id === item.id
     ? translated(item, moving.current.x - moving.start.x, moving.current.y - moving.start.y)
     : item;
@@ -170,12 +174,13 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
 
   return <>
     {article && createPortal(<svg className={`study-draw-layer${tool && tool !== 'move' && tool !== 'erase' ? ' drawing' : tool ? ' editing' : ''}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} aria-hidden="true">
-      <defs><marker id="study-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" /></marker></defs>
+      <defs><marker id="study-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" /></marker></defs>
       <g>{data.shapes.map(item => shape(preview(item)))}{draft && shape(draft)}</g>
     </svg>, article)}
     <div ref={toolbarRef} className={`study-tools${position && position.y < innerHeight / 2 ? ' panel-below' : ''}`} style={position ? { left: clampToolbar(position).x, top: clampToolbar(position).y, right: 'auto', bottom: 'auto' } : undefined} aria-label="Study tools">
       <div className="study-toolbar">
         <button type="button" className="study-drag-handle" aria-label="Move study tools" title="Drag to move study tools" onPointerDown={beginToolbarDrag} onPointerMove={moveToolbar} onPointerUp={endToolbarDrag} onPointerCancel={endToolbarDrag}><GripVertical size={19}/></button>
+        {minimized ? <button type="button" aria-label="Expand study tools" title="Expand study tools" onClick={() => setMinimized(false)}><Maximize2 size={18}/> Study tools</button> : <>
         <span>STUDY TOOLS</span>
         <button type="button" onMouseDown={event => event.preventDefault()} onClick={highlight} title="Highlight selected text"><Highlighter size={18}/> Highlight</button>
         <button type="button" onMouseDown={event => event.preventDefault()} onClick={startNote} title="Write a note"><MessageSquareText size={18}/> Note</button>
@@ -184,9 +189,11 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
         <button type="button" aria-label="Erase shapes" aria-pressed={tool === 'erase'} title="Click a shape to erase it" onClick={() => { setTool(tool === 'erase' ? null : 'erase'); setMessage('Click a shape to erase it.'); }}><Eraser size={18}/></button>
         {tool && <button type="button" onClick={() => { setTool(null); setMessage(''); }} title="Finish editing"><X size={18}/> Done</button>}
         <button type="button" onClick={() => setOpen(!open)} aria-label="Show saved study notes">{data.notes.length + data.highlights.length + data.shapes.length}</button>
+        <button type="button" aria-label="Minimize study tools" title="Minimize study tools" onClick={() => { setMinimized(true); setOpen(false); setTool(null); setMessage(''); }}><Minus size={18}/></button>
+        </>}
       </div>
-      {message && <div className="study-message" role="status">{message}</div>}
-      {open && <div className="study-panel"><div className="study-panel-head"><strong>My study notes</strong><button type="button" onClick={() => setOpen(false)} aria-label="Close study notes"><X size={18}/></button></div><p className="study-local-note">Saved in this browser on this device.</p>
+      {!minimized && message && <div className="study-message" role="status">{message}</div>}
+      {!minimized && open && <div className="study-panel"><div className="study-panel-head"><strong>My study notes</strong><button type="button" onClick={() => setOpen(false)} aria-label="Close study notes"><X size={18}/></button></div><p className="study-local-note">Saved in this browser on this device.</p>
         {quote && <blockquote>{quote}</blockquote>}
         <textarea aria-label="Write a study note" placeholder="Write a question or something to remember…" value={noteText} onChange={event => setNoteText(event.target.value)} rows={3}/>
         <button type="button" className="study-save" onClick={saveNote} disabled={!noteText.trim()}>Save note</button>
