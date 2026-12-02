@@ -180,3 +180,14 @@
 .study-note button { position: absolute; right: 0; top: 10px; }
 .study-panel .study-clear { margin: 9px 6px 0 0; }
 @media (max-width: 760px) { .study-tools { right: 8px; bottom: 8px; max-width: calc(100vw - 16px); } .study-toolbar>span { display: none; } .study-toolbar button { font-size: 12px; } }
+
+.demo-guidance { display: flex; align-items: baseline; gap: 12px; padding: 14px 20px; background: #163b4b; border-bottom: 1px solid #3b6672; color: #e6f6f6; font-size: 15px; line-height: 1.5; }
+.demo-guidance strong { flex: none; color: #85e9e9; text-transform: uppercase; letter-spacing: .09em; }
+.slider-endpoints { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; color: #b7d5da; font-size: 13px; }
+.demo-result { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; padding: 11px 13px; border-left: 3px solid #7be2e8; background: #184252; color: #e7f8f8; font-size: 15px; line-height: 1.5; }
+.dof-demo .demo-result { margin: 0 16px 16px; }
+.dof-demo .dof-caption { max-width: calc(100% - 30px); text-align: center; font-size: 15px; }
+.dof-demo .axis-buttons button,.dof-demo .mode-switch button { min-height: 38px; font-size: 14px; }
+.stereo-demo .eye-view>span { font-size: 13px; }
+.stereo-demo .slider-row label,.stereo-demo .demo-note { font-size: 15px; line-height: 1.5; }
+@media (max-width: 640px) { .demo-guidance { display: block; padding: 12px; } .demo-guidance strong { display: block; margin-bottom: 4px; } .slider-endpoints { font-size: 11px; } .stereo-demo { padding: 12px; } .eye-view { padding: 8px; } .eye-scene { height: 150px; } .eye-back { height: 65px; } .eye-object { font-size: 74px; left: calc(50% - 30px); } }

@@ -71,6 +71,13 @@ try {
   assert(await page.evaluate(() => document.pointerLockElement === null), 'First-person view captured the pointer');
   await page.locator('.dof-demo').getByRole('button', { name: '3DoF' }).click();
   assert(await page.locator('.dof-demo').getByRole('button', { name: 'X translation' }).isDisabled(), '3DoF controls failed');
+  await page.locator('.dof-demo').getByRole('button', { name: '6DoF' }).click();
+  await page.locator('.dof-demo').getByRole('button', { name: 'X translation' }).click();
+  assert(await page.locator('.dof-demo').getByText('Step left or right.').count() === 1, '6DoF movement guidance failed');
+  await page.locator('#eye-separation').fill('0');
+  assert(await page.locator('.stereo-demo').getByText(/Both views align/).count() === 1, 'Stereo zero separation guidance failed');
+  await page.locator('#eye-separation').fill('70');
+  assert(await page.locator('.stereo-demo').getByText(/At 70 mm/).count() === 1, 'Stereo offset guidance failed');
   await page.locator('.placement-stage').click({ position: { x: 200, y: 180 } });
   await page.getByText('Object anchored in simulation').waitFor({ state: 'visible' });
   await page.locator('.room-demo').getByRole('button', { name: 'Orbit view' }).click();
