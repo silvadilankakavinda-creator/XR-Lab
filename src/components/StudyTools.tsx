@@ -34,6 +34,18 @@ function selectedAnchor(article: HTMLElement): Anchor | null {
   if (!section || !article.contains(section) || !quote || quote.length > 800) return null;
   return { section: section.id, start: pathFrom(section, range.startContainer), end: pathFrom(section, range.endContainer), startOffset: range.startOffset, endOffset: range.endOffset, quote };
 }
+function rangeForAnchor(article: HTMLElement, anchor: Anchor): Range | null {
+  const section = [...article.querySelectorAll<HTMLElement>('.lesson-section')].find(item => item.id === anchor.section);
+  if (!section) return null;
+  const start = nodeAt(section, anchor.start), end = nodeAt(section, anchor.end);
+  if (!start || !end) return null;
+  try {
+    const range = document.createRange();
+    range.setStart(start, anchor.startOffset);
+    range.setEnd(end, anchor.endOffset);
+    return range.toString().trim() === anchor.quote ? range : null;
+  } catch { return null; }
+}
 
 export default function StudyTools({ lessonId }: { lessonId: string }) {
   const [data, setData] = useStoredState<StudyData>(`xr-lab-study-${lessonId}`, empty);
@@ -57,21 +69,30 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
     const registry = (CSS as typeof CSS & { highlights?: Map<string, unknown> }).highlights;
     const HighlightClass = (window as Window & { Highlight?: new (...ranges: Range[]) => unknown }).Highlight;
     if (!registry || !HighlightClass) return;
-    const ranges = data.highlights.flatMap(anchor => {
-      const section = [...article.querySelectorAll<HTMLElement>('.lesson-section')].find(item => item.id === anchor.section);
-      if (!section) return [];
-      const start = nodeAt(section, anchor.start), end = nodeAt(section, anchor.end);
-      if (!start || !end) return [];
-      try {
-        const range = document.createRange();
-        range.setStart(start, anchor.startOffset);
-        range.setEnd(end, anchor.endOffset);
-        return range.toString().trim() === anchor.quote ? [range] : [];
-      } catch { return []; }
-    });
+    const ranges = data.highlights.flatMap(anchor => rangeForAnchor(article, anchor) ?? []);
     registry.set('xr-study', new HighlightClass(...ranges));
     return () => { registry.delete('xr-study'); };
   }, [article, data.highlights]);
+  useEffect(() => {
+    if (!article || tool !== 'erase') return;
+    article.classList.add('study-erasing');
+    const eraseHighlight = (event: globalThis.PointerEvent) => {
+      if (event.button !== 0 || (event.target as Element).closest('[data-shape-id]')) return;
+      const hit = [...data.highlights].reverse().find(anchor => {
+        const range = rangeForAnchor(article, anchor);
+        return range && [...range.getClientRects()].some(rect =>
+          event.clientX >= rect.left - 2 && event.clientX <= rect.right + 2 &&
+          event.clientY >= rect.top - 2 && event.clientY <= rect.bottom + 2);
+      });
+      if (!hit) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setData(current => ({ ...current, highlights: current.highlights.filter(item => item.id !== hit.id) }));
+      setMessage('Highlight erased.');
+    };
+    article.addEventListener('pointerdown', eraseHighlight, true);
+    return () => { article.classList.remove('study-erasing'); article.removeEventListener('pointerdown', eraseHighlight, true); };
+  }, [article, tool, data.highlights]);
 
   const highlight = () => {
     if (!article) return;
@@ -186,7 +207,7 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
         <button type="button" onMouseDown={event => event.preventDefault()} onClick={startNote} title="Write a note"><MessageSquareText size={18}/> Note</button>
         {(['rectangle', 'circle', 'arrow'] as const).map(kind => <button key={kind} type="button" aria-label={`Draw ${kind}`} aria-pressed={tool === kind} onClick={() => { setTool(tool === kind ? null : kind); setOpen(false); setMessage(tool === kind ? '' : `Drag over the lesson to draw a ${kind}.`); }} title={`Draw ${kind}`}>{kind === 'rectangle' ? <RectangleHorizontal size={18}/> : kind === 'circle' ? <Circle size={18}/> : <MousePointer2 size={18}/>}</button>)}
         <button type="button" aria-label="Move shapes" aria-pressed={tool === 'move'} title="Drag a shape to move it" onClick={() => { setTool(tool === 'move' ? null : 'move'); setMessage('Drag a shape to move it.'); }}><Move size={18}/></button>
-        <button type="button" aria-label="Erase shapes" aria-pressed={tool === 'erase'} title="Click a shape to erase it" onClick={() => { setTool(tool === 'erase' ? null : 'erase'); setMessage('Click a shape to erase it.'); }}><Eraser size={18}/></button>
+        <button type="button" aria-label="Erase annotations" aria-pressed={tool === 'erase'} title="Click a highlight, shape, or note to erase it" onClick={() => { setTool(tool === 'erase' ? null : 'erase'); setMessage('Click a highlight, shape, or note to erase it.'); }}><Eraser size={18}/></button>
         {tool && <button type="button" onClick={() => { setTool(null); setMessage(''); }} title="Finish editing"><X size={18}/> Done</button>}
         <button type="button" onClick={() => setOpen(!open)} aria-label="Show saved study notes">{data.notes.length + data.highlights.length + data.shapes.length}</button>
         <button type="button" aria-label="Minimize study tools" title="Minimize study tools" onClick={() => { setMinimized(true); setOpen(false); setTool(null); setMessage(''); }}><Minus size={18}/></button>
@@ -198,7 +219,7 @@ export default function StudyTools({ lessonId }: { lessonId: string }) {
         <textarea aria-label="Write a study note" placeholder="Write a question or something to remember…" value={noteText} onChange={event => setNoteText(event.target.value)} rows={3}/>
         <button type="button" className="study-save" onClick={saveNote} disabled={!noteText.trim()}>Save note</button>
         <div className="study-saved"><strong>{data.notes.length} notes · {data.highlights.length} highlights · {data.shapes.length} shapes</strong>
-          {data.notes.map(note => <div className="study-note" key={note.id}>{note.quote && <small>“{note.quote}”</small>}<p>{note.text}</p><button type="button" aria-label="Delete note" onClick={() => setData(current => ({ ...current, notes: current.notes.filter(item => item.id !== note.id) }))}><Trash2 size={16}/></button></div>)}
+          {data.notes.map(note => <div className={`study-note${tool === 'erase' ? ' erasable' : ''}`} key={note.id} onClick={tool === 'erase' ? () => setData(current => ({ ...current, notes: current.notes.filter(item => item.id !== note.id) })) : undefined}>{note.quote && <small>“{note.quote}”</small>}<p>{note.text}</p><button type="button" aria-label="Delete note" onClick={() => setData(current => ({ ...current, notes: current.notes.filter(item => item.id !== note.id) }))}><Trash2 size={16}/></button></div>)}
           {data.highlights.length > 0 && <button type="button" className="study-clear" onClick={() => setData(current => ({ ...current, highlights: current.highlights.slice(0, -1) }))}><Undo2 size={16}/> Undo last highlight</button>}
           {data.shapes.length > 0 && <button type="button" className="study-clear" onClick={() => setData(current => ({ ...current, shapes: current.shapes.slice(0, -1) }))}><Undo2 size={16}/> Undo last shape</button>}
         </div>

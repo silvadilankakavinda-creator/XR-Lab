@@ -152,6 +152,7 @@
 .study-draw-layer.editing [data-shape-id] { pointer-events: visiblePainted; cursor: grab; }
 .study-draw-layer .study-arrow-hit { stroke: transparent; stroke-width: 20; pointer-events: none; }
 .study-draw-layer.editing .study-arrow-hit { pointer-events: stroke; }
+.study-erasing .lesson-text-block,.study-erasing .lesson-section-intro { cursor: crosshair; }
 .study-draw-layer.editing [data-shape-id]:active { cursor: grabbing; }
 .study-draw-layer g { fill: #ffb1682b; stroke: #f57554; stroke-width: 3; vector-effect: non-scaling-stroke; }
 .study-draw-layer marker path { fill: #f57554; }
@@ -173,6 +174,7 @@
 .study-panel .study-save:disabled { opacity: .5; cursor: not-allowed; }
 .study-saved { border-top: 1px solid #64718c; padding-top: 10px; font-size: 13px; }
 .study-note { position: relative; padding: 12px 34px 12px 0; border-bottom: 1px solid #4c5b7a; }
+.study-note.erasable { cursor: pointer; }
 .study-note small { display: block; color: #ffe36a; }
 .study-note p { margin: 5px 0 0; white-space: pre-wrap; }
 .study-note button { position: absolute; right: 0; top: 10px; }

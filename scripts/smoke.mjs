@@ -26,6 +26,29 @@ try {
   await page.getByRole('button', { name: 'Increase lesson text size' }).click();
   const largerSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
   assert(largerSize > defaultSize, 'Reading size control did not enlarge text');
+  await firstParagraph.scrollIntoViewIfNeeded();
+  await firstParagraph.evaluate(element => {
+    const text = element.firstChild;
+    const range = document.createRange();
+    range.setStart(text, 0);
+    range.setEnd(text, 18);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await page.getByRole('button', { name: 'Highlight', exact: true }).click();
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('xr-lab-study-introduction-to-immersive-technologies')).highlights.length) === 1, 'Study highlight was not saved');
+  await page.getByRole('button', { name: 'Erase annotations' }).click();
+  const highlightPoint = await firstParagraph.evaluate(element => {
+    const range = document.createRange();
+    range.setStart(element.firstChild, 0);
+    range.setEnd(element.firstChild, 18);
+    const rect = range.getClientRects()[0];
+    return { x: rect.left + 12, y: rect.top + rect.height / 2 };
+  });
+  await page.mouse.click(highlightPoint.x, highlightPoint.y);
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('xr-lab-study-introduction-to-immersive-technologies')).highlights.length) === 0, 'Eraser did not remove the highlight');
+  await page.getByRole('button', { name: 'Erase annotations' }).click();
   await page.locator('.room-demo').getByRole('button', { name: 'Load 3D interior' }).click();
   await page.locator('.room-demo[data-model-ready="true"]').waitFor({ state: 'visible', timeout: 120000 });
   await page.locator('.room-demo').getByRole('button', { name: 'Wireframe' }).click();
