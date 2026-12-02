@@ -37,6 +37,114 @@ for scene in document['scenes']:
         )
     ]
 
+# Keep only dependencies reachable from the visible room. The source export
+# includes hundreds of meshes and textures that would otherwise still download.
+def index_map(indices):
+    return {old: new for new, old in enumerate(sorted(indices))}
+
+
+visible_nodes = set()
+
+
+def visit_node(index):
+    if index in visible_nodes:
+        return
+    visible_nodes.add(index)
+    for child in document['nodes'][index].get('children', []):
+        visit_node(child)
+
+
+for scene in document['scenes']:
+    for root in scene['nodes']:
+        visit_node(root)
+
+node_map = index_map(visible_nodes)
+mesh_map = index_map({document['nodes'][i]['mesh'] for i in visible_nodes if 'mesh' in document['nodes'][i]})
+accessor_indices = set()
+material_indices = set()
+for old_mesh in mesh_map:
+    for primitive in document['meshes'][old_mesh]['primitives']:
+        accessor_indices.update(primitive['attributes'].values())
+        if 'indices' in primitive:
+            accessor_indices.add(primitive['indices'])
+        if 'material' in primitive:
+            material_indices.add(primitive['material'])
+accessor_map = index_map(accessor_indices)
+material_map = index_map(material_indices)
+texture_indices = set()
+
+
+def visit_textures(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key.endswith('Texture') and isinstance(child, dict) and 'index' in child:
+                texture_indices.add(child['index'])
+            visit_textures(child)
+    elif isinstance(value, list):
+        for child in value:
+            visit_textures(child)
+
+
+for old_material in material_map:
+    visit_textures(document['materials'][old_material])
+texture_map = index_map(texture_indices)
+image_map = index_map({document['textures'][i]['source'] for i in texture_map})
+view_map = index_map(
+    {document['accessors'][i]['bufferView'] for i in accessor_map}
+    | {document['images'][i]['bufferView'] for i in image_map}
+)
+
+for scene in document['scenes']:
+    scene['nodes'] = [node_map[i] for i in scene['nodes']]
+nodes = [document['nodes'][i] for i in node_map]
+for node in nodes:
+    if 'children' in node:
+        node['children'] = [node_map[i] for i in node['children']]
+    if 'mesh' in node:
+        node['mesh'] = mesh_map[node['mesh']]
+document['nodes'] = nodes
+
+meshes = [document['meshes'][i] for i in mesh_map]
+for mesh in meshes:
+    for primitive in mesh['primitives']:
+        primitive['attributes'] = {name: accessor_map[i] for name, i in primitive['attributes'].items()}
+        if 'indices' in primitive:
+            primitive['indices'] = accessor_map[primitive['indices']]
+        if 'material' in primitive:
+            primitive['material'] = material_map[primitive['material']]
+document['meshes'] = meshes
+
+materials = [document['materials'][i] for i in material_map]
+
+
+def remap_textures(value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key.endswith('Texture') and isinstance(child, dict) and 'index' in child:
+                child['index'] = texture_map[child['index']]
+            remap_textures(child)
+    elif isinstance(value, list):
+        for child in value:
+            remap_textures(child)
+
+
+for material in materials:
+    remap_textures(material)
+document['materials'] = materials
+textures = [document['textures'][i] for i in texture_map]
+for texture in textures:
+    texture['source'] = image_map[texture['source']]
+document['textures'] = textures
+images = [document['images'][i] for i in image_map]
+for image in images:
+    image['bufferView'] = view_map[image['bufferView']]
+document['images'] = images
+accessors = [document['accessors'][i] for i in accessor_map]
+for accessor in accessors:
+    accessor['bufferView'] = view_map[accessor['bufferView']]
+document['accessors'] = accessors
+document['bufferViews'] = [document['bufferViews'][i] for i in view_map]
+
 images_by_view = {image['bufferView']: image for image in document['images']}
 rebuilt = bytearray()
 for index, view in enumerate(document['bufferViews']):
