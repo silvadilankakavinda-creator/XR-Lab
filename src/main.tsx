@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Curriculum from './pages/Curriculum';
@@ -10,4 +10,5 @@ import Notebook from './pages/Notebook';
 import './styles.css';
 import './refresh.css';
 import './readability.css';
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Layout><Routes><Route path="/" element={<Home/>}/><Route path="/curriculum" element={<Curriculum/>}/><Route path="/dashboard" element={<Dashboard/>}/><Route path="/notebook" element={<Notebook/>}/><Route path="/lesson/:id" element={<Lesson/>}/><Route path="*" element={<div className="not-found"><h1>Page not found.</h1><a href="/">Return home</a></div>}/></Routes></Layout></BrowserRouter></React.StrictMode>);
+const Router = import.meta.env.BASE_URL === '/' ? BrowserRouter : HashRouter;
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><Router><Layout><Routes><Route path="/" element={<Home/>}/><Route path="/curriculum" element={<Curriculum/>}/><Route path="/dashboard" element={<Dashboard/>}/><Route path="/notebook" element={<Notebook/>}/><Route path="/lesson/:id" element={<Lesson/>}/><Route path="*" element={<div className="not-found"><h1>Page not found.</h1><a href={import.meta.env.BASE_URL}>Return home</a></div>}/></Routes></Layout></Router></React.StrictMode>);

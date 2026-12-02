@@ -5,7 +5,7 @@ import { Box, Move3D, Rotate3D, Sun, ZoomIn } from 'lucide-react';
 import { Box3, Vector3 } from 'three';
 
 function webglAvailable(){try {const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch{return false}}
-const INTERIOR_MODEL = '/models/interior-demo.glb';
+const INTERIOR_MODEL = `${import.meta.env.BASE_URL}models/interior-demo.glb`;
 function RoomScene({wire,lit,onInspect,onReady}:{wire:boolean;lit:boolean;onInspect:(name:string)=>void;onReady:()=>void}){
  const {scene}=useGLTF(INTERIOR_MODEL);
  const interior=useMemo(()=>{
