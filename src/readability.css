@@ -131,3 +131,15 @@
   .assessment-panel h3 { font-size: 24px; }
   .option { font-size: 15px; }
 }
+.home-hero {
+  height: auto;
+  min-height: min(850px, 100svh);
+  padding-bottom: 110px;
+}
+
+@media (max-width: 760px) {
+  .home-hero {
+    min-height: 690px;
+    padding-bottom: 90px;
+  }
+}
