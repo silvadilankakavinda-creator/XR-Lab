@@ -150,6 +150,7 @@
 .study-draw-layer.drawing { pointer-events: all; cursor: crosshair; background: #fff7; }
 .study-draw-layer.editing { pointer-events: none; }
 .study-draw-layer.editing [data-shape-id] { pointer-events: visiblePainted; cursor: grab; }
+.study-draw-layer.editing line[data-shape-id] { stroke-width: 16; }
 .study-draw-layer.editing [data-shape-id]:active { cursor: grabbing; }
 .study-draw-layer g { fill: #ffb1682b; stroke: #f57554; stroke-width: 3; vector-effect: non-scaling-stroke; }
 .study-draw-layer marker path { fill: #f57554; }
