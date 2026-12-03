@@ -51,6 +51,7 @@ export const lesson01: LessonSection[] = [
     {type:'comparison', heading:'Compare the technologies'},
   ]},
   { id:'applications', eyebrow:'06 / In practice', title:'Where XR earns its place', lead:'A good application starts with a real problem, then asks whether a spatial experience helps solve it.', blocks:[
+    {type:'youtube', id:'LBlMs4G-LR8', title:'XR in practice — video', caption:'Watch the video, then compare its examples with the applications below.'},
     {type:'cases', heading:'Seven contexts, seven tradeoffs'},
     {type:'activity', heading:'Try a technology fit check', steps:['Choose one task from your field that is difficult to explain, practice, or visualize.','Identify what the learner needs to see or do in physical space.','Choose AR, VR, MR, or a conventional screen and justify the choice.','Name one measurable benefit and one limitation you would test.']},
   ]},
