@@ -21,10 +21,10 @@ try {
   await page.goto(`${origin}/lesson/introduction-to-immersive-technologies`, { waitUntil: 'domcontentloaded' });
   assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Lesson missing');
   const lessonVideo = page.locator('.lesson-youtube');
-  assert(await lessonVideo.getByRole('heading', { name: 'From windows to worlds — video' }).count() === 1, 'First-section video missing');
+  assert(await lessonVideo.getByRole('heading', { name: 'What is Spatial Computing? How it Differs From AR and VR' }).count() === 1, 'First-section video missing');
   assert(await lessonVideo.locator('iframe').count() === 0, 'YouTube loaded before playback');
-  await lessonVideo.getByRole('button', { name: 'Play From windows to worlds — video' }).click();
-  assert((await lessonVideo.locator('iframe').getAttribute('src')).includes('BmxDp_g75Rs'), 'YouTube player has the wrong video');
+  await lessonVideo.getByRole('button', { name: 'Play What is Spatial Computing? How it Differs From AR and VR' }).click();
+  assert((await lessonVideo.locator('iframe').getAttribute('src')).includes('Xe1WbZINhkk'), 'YouTube player has the wrong video');
   const firstParagraph = page.locator('.lesson-text-block p').first();
   const defaultSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
   assert(defaultSize >= 20, `Lesson reading text is too small: ${defaultSize}px`);
