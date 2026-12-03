@@ -21,7 +21,7 @@ try {
   await page.goto(`${origin}/lesson/introduction-to-immersive-technologies`, { waitUntil: 'domcontentloaded' });
   assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Lesson missing');
   const lessonVideo = page.locator('.lesson-youtube');
-  assert(await lessonVideo.count() === 4, 'All four lesson videos should be present');
+  assert(await lessonVideo.count() === 5, 'All five lesson videos should be present');
   assert(await lessonVideo.getByRole('heading', { name: 'What is Spatial Computing? How it Differs From AR and VR' }).count() === 1, 'First-section video missing');
   assert(await lessonVideo.locator('iframe').count() === 0, 'YouTube loaded before playback');
   await lessonVideo.getByRole('button', { name: 'Play What is Spatial Computing? How it Differs From AR and VR' }).click();
@@ -32,8 +32,11 @@ try {
   assert((await lessonVideo.nth(2).locator('iframe').getAttribute('src')).includes('QGYQgoyJzbU'), 'Depth perception video has the wrong source');
   await lessonVideo.nth(3).getByRole('button', { name: 'Play Degrees of freedom in VR' }).click();
   assert((await lessonVideo.nth(3).locator('iframe').getAttribute('src')).includes('jZr5KK7Z3bM'), 'Degrees of freedom video has the wrong source');
+  await lessonVideo.nth(4).getByRole('button', { name: 'Play The reality–virtuality continuum' }).click();
+  assert((await lessonVideo.nth(4).locator('iframe').getAttribute('src')).includes('W5QUBDGk7J8'), 'Reality–virtuality video has the wrong source');
   assert(await page.locator('.dof-demo').count() === 0, 'Old degrees of freedom panel is still visible');
   assert(await page.locator('.stereo-demo').count() === 0, 'Old eye separation panel is still visible');
+  assert(await page.locator('.spectrum-demo').count() === 0, 'Old reality–virtuality panel is still visible');
   const firstParagraph = page.locator('.lesson-text-block p').first();
   const defaultSize = await firstParagraph.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
   assert(defaultSize >= 20, `Lesson reading text is too small: ${defaultSize}px`);

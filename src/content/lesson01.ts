@@ -46,7 +46,7 @@ export const lesson01: LessonSection[] = [
     {type:'diagram', heading:'A room the system can reason about', kind:'mr', caption:'Spatial understanding allows digital content to respond to real geometry.'},
   ]},
   { id:'xr', eyebrow:'05 / Extended reality', title:'One spectrum, many experiences', lead:'XR is an umbrella term for technologies that blend or replace our view of reality.', blocks:[
-    {type:'demo', heading:'Move along the reality–virtuality spectrum', kind:'spectrum', intro:'Drag the control from physical surroundings to a fully simulated environment. The labels are a teaching aid; real products do not fall into perfectly separate boxes.'},
+    {type:'youtube', id:'W5QUBDGk7J8', title:'The reality–virtuality continuum', caption:'Watch how physical, augmented, mixed, and virtual experiences relate along a continuum.'},
     {type:'demo', heading:'Switch between AR and VR', kind:'mode', intro:'Compare digital content placed in a physical scene with a scene that replaces the physical view.'},
     {type:'comparison', heading:'Compare the technologies'},
   ]},
