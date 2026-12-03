@@ -4,6 +4,7 @@ export type LessonBlock =
   | { type:'markdown'; source:string }
   | { type:'image'; src:string; alt:string; caption:string }
   | { type:'video'; src:string; title:string; caption:string; poster?:string }
+  | { type:'youtube'; id:string; title:string; caption:string }
   | { type:'expander'; heading:string; summary:string; body:string }
   | { type:'checkpoint'; heading:string; question:string; options:string[]; correct:number; explanation:string }
   | { type:'diagram'; heading:string; kind:'pipeline'|'tracking'|'mr'; caption:string }
@@ -17,6 +18,7 @@ export type LessonSection = { id:string; eyebrow:string; title:string; lead:stri
 export const lesson01: LessonSection[] = [
   { id:'evolution', eyebrow:'01 / The shift', title:'From windows to worlds', lead:'For decades, computing lived inside a rectangle. Immersive computing asks what happens when digital information shares the space around us.', blocks:[
     {type:'text', heading:'What changed?', body:['Desktop computing puts information in windows and asks us to point with a cursor. Mobile computing moves those windows into our hands and adds cameras, location, and touch. Immersive computing treats position, direction, depth, and the surrounding environment as part of the interface.','The goal is not to replace every screen. A spreadsheet is often better on a laptop. Spatial interfaces become useful when understanding scale, movement, physical context, or embodied practice matters.']},
+    {type:'youtube', id:'BmxDp_g75Rs', title:'From windows to worlds — video', caption:'Watch the video, then consider what changes when information moves beyond a flat screen.'},
     {type:'diagram', heading:'A changing relationship with information', kind:'pipeline', caption:'Each step adds new ways for computers to sense and respond to human context.'},
     {type:'callout', heading:'A useful mental model', body:'Ask three questions of any experience: What can the system sense? What does it render? How can a person act on it?'},
   ]},
