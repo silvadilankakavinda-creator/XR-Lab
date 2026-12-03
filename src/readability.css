@@ -208,3 +208,14 @@
 .lesson-youtube figcaption p { margin: 0; }
 .lesson-youtube figcaption a { display: inline-flex; align-items: center; flex: none; gap: 6px; color: #8be8ed; text-decoration: underline; }
 @media (max-width: 640px) { .lesson-youtube { margin: 40px 0; } .lesson-youtube-head { padding: 16px; } .lesson-youtube figcaption { display: block; padding: 16px; } .lesson-youtube figcaption a { margin-top: 10px; } .lesson-youtube-play-icon { width: 58px; height: 58px; } .lesson-youtube-play strong { font-size: 17px; } .lesson-youtube-play small { font-size: 12px; } }
+
+.placement-stage canvas { display: block; }
+.placement-start,.placement-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: #e8f8f8; background: #0c2a3a; }
+.placement-start strong { font-size: 22px; }
+.placement-start p { max-width: 440px; margin: 0 0 8px; color: #bfd9dc; font-size: 15px; line-height: 1.5; }
+.placement-start button { min-height: 44px; padding: 9px 18px; border: 1px solid #74dce5; border-radius: 5px; background: #73dce4; color: #102b39; font: inherit; font-weight: 700; cursor: pointer; }
+.placement-start button:hover { background: #a4f1f2; }
+.placement-loading { background: #0c2a3abb; font-size: 18px; font-weight: 700; pointer-events: none; }
+.placement-demo .placement-hint { z-index: 1; font-size: 13px; }
+.placement-demo .move-controls button { min-width: 38px; min-height: 38px; padding: 6px 10px; cursor: pointer; }
+.placement-demo .move-controls button:hover { background: #73dce4; color: #102b39; }

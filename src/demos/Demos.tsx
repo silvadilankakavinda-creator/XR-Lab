@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Canvas, ThreeEvent, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
-import { Box, Move3D, Rotate3D, Sun, ZoomIn } from 'lucide-react';
+import { Box, Move3D, Rotate3D, Sun } from 'lucide-react';
+import PlacementDemo from './PlacementDemo';
 import { Box3, Vector3 } from 'three';
 
 function webglAvailable(){try {const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch{return false}}
@@ -109,5 +110,4 @@ export function DofDemo(){
   <p className="demo-result" role="status"><Move3D size={18}/>{six?'6DoF tracks turning and changing position. Try a translation button.':'3DoF tracks turning only. Choose 6DoF to try changing position.'}</p>
  </div>
 }
-export function PlacementDemo(){const [position,setPosition]=useState({x:52,y:54}),[rotation,setRotation]=useState(0),[scale,setScale]=useState(1),[placed,setPlaced]=useState(false);return <div className="demo-shell placement-demo"><div className="placement-stage" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setPosition({x:Math.min(85,Math.max(15,(e.clientX-r.left)/r.width*100)),y:Math.min(72,Math.max(28,(e.clientY-r.top)/r.height*100))});setPlaced(true)}} role="button" tabIndex={0} aria-label="Place object on simulated surface" onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){setPlaced(true);e.preventDefault()}}}><div className="placement-wall"><div className="placement-frame"/></div><div className="placement-floor"/><div className="placement-grid"/><div className="placement-object" style={{left:`${position.x}%`,top:`${position.y}%`,transform:`translate(-50%,-50%) rotate(${rotation}deg) scale(${scale})`}}>◇</div><div className="placement-hint">{placed?'Object anchored in simulation':'Click the surface to place'}</div></div><div className="placement-controls"><label>Rotation <strong>{rotation}°</strong><input type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(+e.target.value)}/></label><label>Scale <strong>{scale.toFixed(1)}×</strong><input type="range" min="0.5" max="1.8" step="0.1" value={scale} onChange={e=>setScale(+e.target.value)}/></label><div className="move-controls"><span>Move</span><button aria-label="Move left" onClick={()=>setPosition(p=>({...p,x:Math.max(15,p.x-5)}))}>←</button><button aria-label="Move right" onClick={()=>setPosition(p=>({...p,x:Math.min(85,p.x+5)}))}>→</button><button aria-label="Move up" onClick={()=>setPosition(p=>({...p,y:Math.max(28,p.y-5)}))}>↑</button><button aria-label="Move down" onClick={()=>setPosition(p=>({...p,y:Math.min(72,p.y+5)}))}>↓</button></div></div><p className="demo-note"><ZoomIn size={15}/> Browser-based simulation; no camera tracking or real surface detection.</p></div>}
 export default function Demo({kind}:{kind:'mode'|'room'|'stereo'|'dof'|'placement'|'spectrum'}){switch(kind){case'room':return <RoomDemo/>;case'stereo':return <StereoDemo/>;case'placement':return <PlacementDemo/>;case'spectrum':return <SpectrumDemo/>;case'mode':return <ModeDemo/>;case'dof':return <DofDemo/>}}
