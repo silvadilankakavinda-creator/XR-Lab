@@ -106,8 +106,16 @@ try {
   await placement.getByRole('button', { name: 'Place seat at center' }).click();
   await placement.getByText('Seat placed in simulation').waitFor({ state: 'visible' });
   await page.locator('.room-demo').getByRole('button', { name: 'Orbit view' }).click();
-  await page.locator('.mode-demo').getByRole('button', { name: 'VR view' }).click();
-  assert(await page.locator('.mode-demo').getByRole('button', { name: 'VR view' }).getAttribute('aria-pressed') === 'true', 'AR/VR switch failed');
+  const modeDemo = page.locator('.mode-demo');
+  const arStart = await modeDemo.locator('.mode-hologram').evaluate(element => element.style.left);
+  await modeDemo.locator('.mode-scene').click({ position: { x: 200, y: 180 } });
+  const arPlaced = await modeDemo.locator('.mode-hologram').evaluate(element => element.style.left);
+  assert(arStart !== arPlaced, 'AR placement did not move the digital model');
+  await modeDemo.getByRole('button', { name: 'VR view' }).click();
+  assert(await modeDemo.getByRole('button', { name: 'VR view' }).getAttribute('aria-pressed') === 'true', 'AR/VR switch failed');
+  assert(await modeDemo.locator('.mode-virtual-portal').count() === 1 && await modeDemo.locator('.mode-window').count() === 0, 'VR did not replace the physical room');
+  await modeDemo.getByRole('button', { name: 'Turn right' }).click();
+  assert(await modeDemo.getByText('View direction: 30° right').count() === 1, 'VR view control failed');
   await page.locator('.checkpoint-block').first().getByRole('button').first().click();
   assert(await page.locator('.checkpoint-block').first().getByText('Exactly.').count() === 1, 'Inline checkpoint feedback missing');
   await page.locator('.expander-block').first().locator('summary').click();

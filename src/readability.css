@@ -219,3 +219,22 @@
 .placement-demo .placement-hint { z-index: 1; font-size: 13px; }
 .placement-demo .move-controls button { min-width: 38px; min-height: 38px; padding: 6px 10px; cursor: pointer; }
 .placement-demo .move-controls button:hover { background: #73dce4; color: #102b39; }
+
+.mode-demo .mode-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mode-demo .mode-switch button,.mode-actions button { min-height: 42px; padding: 8px 15px; border: 1px solid #628391; background: #224657; color: #e9f9fa; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mode-demo .mode-switch button[aria-pressed=true] { background: #8b70ed; border-color: #8b70ed; color: #fff; }
+.mode-demo .mode-switch button:hover,.mode-actions button:hover { border-color: #8be8ed; }
+.mode-prompt { margin-left: auto; color: #bfe2e6; font-size: 15px; }
+.mode-ar .mode-scene { cursor: crosshair; }
+.mode-vr .mode-scene { cursor: grab; touch-action: none; }
+.mode-vr .mode-scene:active { cursor: grabbing; }
+.mode-demo .mode-hologram { transform: translateX(-50%); pointer-events: none; transition: left .25s ease; }
+.mode-demo .mode-hologram>span,.mode-demo .mode-hologram small { font-size: 13px; }
+.mode-vr .mode-backdrop { inset: 0 -20%; background: radial-gradient(circle at 50% 32%, #3269a4, #13224d 60%, #0b1434); transition: transform .2s ease; }
+.mode-virtual-grid { position: absolute; inset: 45% 0 0; background-image: linear-gradient(#86dce452 1px, transparent 1px),linear-gradient(90deg,#86dce452 1px,transparent 1px); background-size: 45px 45px; transform: perspective(250px) rotateX(44deg) scale(1.4); transform-origin: bottom; }
+.mode-virtual-orb { position: absolute; top: 15%; left: 25%; width: 90px; height: 90px; border: 3px solid #9ad4ff; border-radius: 50%; box-shadow: 0 0 35px #4ca6eb, inset 0 0 28px #4ca6eb; }
+.mode-virtual-portal { position: absolute; top: 17%; right: 23%; width: 135px; height: 170px; border: 7px solid #a594ff; border-radius: 60px 60px 10px 10px; background: #7251ae66; box-shadow: 0 0 35px #8e76ff; }
+.mode-view-angle { position: absolute; right: 16px; bottom: 15px; padding: 7px 10px; background: #101d45d9; color: #e3f7fa; font-size: 14px; font-weight: 700; }
+.mode-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 15px; background: #0b2635; }
+.mode-demo .demo-footer { font-size: 14px; }
+@media (max-width: 700px) { .mode-prompt { flex-basis: 100%; margin-left: 0; } .mode-demo .mode-hologram { top: 85px; } .mode-virtual-portal { right: 12%; width: 85px; height: 130px; } .mode-virtual-orb { left: 12%; width: 65px; height: 65px; } }
