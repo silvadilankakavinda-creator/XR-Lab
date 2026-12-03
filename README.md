@@ -1,6 +1,6 @@
 # XR Lab
 
-An interactive four-week introduction to immersive technology and XR research, built for a nine-member university research team.
+An interactive XR learning platform for a nine-member university research team. Lesson 01 is available; the remaining lessons in the four-week roadmap are marked coming soon.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm run dev
 
 Open the local URL printed by Vite. Build the production bundle with `npm run build` and serve it with `npm run preview`.
 
-With the dev server running, run `npm run smoke` to check routes, lesson completion, assessment feedback, and notebook persistence. The test uses an installed Chrome browser via Playwright Core; set `XR_TEST_BROWSER_CHANNEL` if your browser channel differs.
+With the dev server running, run `npm run smoke` to check routes, interactive demos, study tools, lesson completion, assessment feedback, notebook persistence, and mobile layout. The test uses an installed Chrome browser via Playwright Core; set `XR_TEST_BROWSER_CHANNEL` if your browser channel differs. To test the GitHub Pages build, run `npm run build` and `npm run preview` in one terminal, then in PowerShell run `$env:XR_TEST_URL='http://127.0.0.1:4173/XR-Lab/'; npm run smoke` in another.
 
 ## Architecture
 
@@ -19,7 +19,8 @@ With the dev server running, run `npm run smoke` to check routes, lesson complet
 - `src/content/lesson01.ts` contains Lesson 01 as typed content blocks, separate from the rendering UI.
 - `src/content/questions.ts` contains the 15 assessment questions and explanations.
 - `src/pages/Lesson.tsx` renders the reusable content blocks: text, diagrams, demos, comparison tables, case studies, activities, callouts, and references.
-- `src/demos/Demos.tsx` contains the interactive simulations and React Three Fiber room.
+- `src/demos/Demos.tsx`, `src/demos/PlacementDemo.tsx`, and `src/demos/ModeDemo.tsx` contain the interactive simulations. The room and seat models load on demand.
+- `src/components/YouTubeBlock.tsx` loads lesson videos only after a learner presses Play.
 - `src/lib/storage.ts` handles browser-local progress, scores, checklist items, and notebook data.
 - `src/styles.css` contains the base layouts; `src/refresh.css` defines the color palette, page accents, and interaction states.
 - `src/components/Reveal.tsx` provides scroll entrance motion and respects reduced-motion preferences.
@@ -32,7 +33,7 @@ There is no account or backend. Data is stored in this browser's LocalStorage. C
 1. Add metadata to `lessons` in `src/content/registry.ts` and set `available: true` when it is ready.
 2. Create a content file following `src/content/lesson01.ts`. Divide it into sections with stable IDs and typed blocks.
 3. Import the new content file in the registry and set the metadata entry's `content` field. The lesson route reads that registry entry without further changes.
-4. Add assessment questions in a separate content file if the lesson needs a knowledge check.
+4. Adapt the Lesson 01-specific hero, objectives, and assessment in `src/pages/Lesson.tsx` before publishing another lesson. Add its questions in a separate content file if it needs a knowledge check.
 
 `docs/LESSON_TEMPLATE.md` provides a copyable content outline.
 
@@ -42,4 +43,4 @@ The images in `public/images` are original AI-generated editorial assets produce
 
 ## Accessibility and performance
 
-The site uses semantic headings, labeled controls, keyboard-operable buttons, readable contrast, and reduced-motion preferences. The 3D demonstration is loaded only on the lesson route and has a static explanation when WebGL is unavailable. The room uses simple geometry and lights to remain usable on modest laptops.
+The site uses semantic headings, labeled controls, keyboard-operable buttons, readable contrast, and reduced-motion preferences. The 3D models load only when requested, and both 3D demos show a static explanation when WebGL is unavailable. The deployed seat model is a small extract from the user-provided source scene.

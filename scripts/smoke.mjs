@@ -9,16 +9,19 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const origin = process.env.XR_TEST_URL || 'http://127.0.0.1:5173';
+const routeUrl = route => origin.replace(/\/$/, '').endsWith('/XR-Lab')
+  ? `${origin.replace(/\/$/, '')}/#${route}`
+  : `${origin.replace(/\/$/, '')}${route === '/' ? '/' : route}`;
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 try {
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   assert(await page.getByRole('heading', { name: /Beyond.*the Screen/i }).count() === 1, 'Homepage heading missing');
 
-  await page.goto(`${origin}/curriculum`, { waitUntil: 'domcontentloaded' });
+  await page.goto(routeUrl('/curriculum'), { waitUntil: 'domcontentloaded' });
   assert(await page.getByText('AR/VR Fundamentals').count() > 0, 'Curriculum missing Week 01');
 
-  await page.goto(`${origin}/lesson/introduction-to-immersive-technologies`, { waitUntil: 'domcontentloaded' });
+  await page.goto(routeUrl('/lesson/introduction-to-immersive-technologies'), { waitUntil: 'domcontentloaded' });
   assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Lesson missing');
   const lessonVideo = page.locator('.lesson-youtube');
   assert(await lessonVideo.count() === 6, 'All six lesson videos should be present');
@@ -138,11 +141,11 @@ try {
   await page.getByRole('button', { name: 'Decrease lesson text size' }).click();
   assert(await page.getByRole('button', { name: /Lesson completed/i }).count() === 1, 'Lesson completion did not persist after assessment');
 
-  await page.goto(`${origin}/dashboard`, { waitUntil: 'domcontentloaded' });
+  await page.goto(routeUrl('/dashboard'), { waitUntil: 'domcontentloaded' });
   assert(await page.getByText('1 / 14 LESSONS').count() === 1, 'Dashboard progress missing');
   assert(await page.getByText(/\/ 15/).count() > 0, 'Saved assessment score missing');
 
-  await page.goto(`${origin}/notebook`, { waitUntil: 'domcontentloaded' });
+  await page.goto(routeUrl('/notebook'), { waitUntil: 'domcontentloaded' });
   await page.getByLabel('TITLE').fill('Placement accuracy question');
   await page.getByLabel('YOUR THINKING').fill('How much does poor lighting change placement error?');
   await page.getByRole('button', { name: /Save note/i }).click();
@@ -151,7 +154,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ['/', '/curriculum', '/dashboard', '/notebook', '/lesson/introduction-to-immersive-technologies']) {
-    await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(routeUrl(route), { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(700);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -166,6 +169,21 @@ try {
   assert(await page.getByRole('heading', { name: /Beyond.*the Screen/i }).evaluate(element => getComputedStyle(element).fontFamily.includes('Poppins')), 'Poppins display font missing');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert(await page.locator('.art-orbit').evaluate(element => getComputedStyle(element).animationName === 'none'), 'Reduced motion preference ignored');
+
+  const noWebGL = await browser.newPage();
+  await noWebGL.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (type === 'webgl' || type === 'webgl2') return null;
+      return original.call(this, type, ...args);
+    };
+  });
+  await noWebGL.goto(routeUrl('/lesson/introduction-to-immersive-technologies'), { waitUntil: 'domcontentloaded' });
+  await noWebGL.locator('.room-demo').waitFor({ state: 'attached' });
+  await noWebGL.locator('.placement-demo').waitFor({ state: 'attached' });
+  assert(await noWebGL.locator('.room-demo').getByText('3D preview unavailable').count() === 1, 'Room fallback missing without WebGL');
+  assert(await noWebGL.locator('.placement-demo').getByText('3D preview unavailable').count() === 1, 'Seat fallback missing without WebGL');
+  await noWebGL.close();
 
   assert(errors.length === 0, `Browser errors: ${errors.join(' | ')}`);
   console.log('Smoke test passed: routes, demos, assessment, persistence, mobile layout, font and reduced motion.');

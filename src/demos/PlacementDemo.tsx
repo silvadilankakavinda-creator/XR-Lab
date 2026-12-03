@@ -64,6 +64,12 @@ function PlacementScene({ position, rotation, scale, onPlace, onReady }: {
 }
 
 export default function PlacementDemo() {
+  const supported = useMemo(() => {
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    } catch { return false; }
+  }, []);
   const [position, setPosition] = useState<Position>({ x: 0, z: 0 });
   const [rotation, setRotation] = useState(0);
   const [scale, setScale] = useState(1);
@@ -79,7 +85,9 @@ export default function PlacementDemo() {
 
   return <div className="demo-shell placement-demo" data-model-ready={ready}>
     <div className="placement-stage">
-      {load
+      {!supported
+        ? <div className="placement-start"><Box size={48} /><strong>3D preview unavailable</strong><p>This browser cannot display the seat model. The lesson explanation and videos are still available.</p></div>
+        : load
         ? <><Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [4.5, 3.3, 6], fov: 48 }}>
             <PlacementScene position={position} rotation={rotation} scale={scale} onPlace={onPlace} onReady={onReady} />
           </Canvas>
@@ -87,11 +95,11 @@ export default function PlacementDemo() {
           {ready && <div className="placement-hint">{placed ? 'Seat placed in simulation' : 'Click the floor to place the seat'}</div>}</>
         : <div className="placement-start"><Box size={48} /><strong>Place your Seat model</strong><p>Load the seat, then click the floor to place it. Drag to look around the room.</p><button type="button" onClick={() => setLoad(true)}>Load Seat model</button></div>}
     </div>
-    <div className="placement-controls">
+    {supported && <div className="placement-controls">
       <label>Rotation <strong>{rotation}°</strong><input aria-label="Seat rotation" type="range" min="-180" max="180" value={rotation} onChange={event => setRotation(+event.target.value)} /></label>
       <label>Scale <strong>{scale.toFixed(1)}×</strong><input aria-label="Seat scale" type="range" min="0.5" max="1.8" step="0.1" value={scale} onChange={event => setScale(+event.target.value)} /></label>
       <div className="move-controls"><span>Move seat</span><button aria-label="Move left" onClick={() => move(-.25, 0)}>←</button><button aria-label="Move right" onClick={() => move(.25, 0)}>→</button><button aria-label="Move forward" onClick={() => move(0, -.25)}>↑</button><button aria-label="Move backward" onClick={() => move(0, .25)}>↓</button><button aria-label="Place seat at center" onClick={() => onPlace({ x: 0, z: 0 })}>Center</button></div>
-    </div>
+    </div>}
     <p className="demo-note"><ZoomIn size={15} /> Browser-based simulation; no camera tracking or real surface detection.</p>
   </div>;
 }
