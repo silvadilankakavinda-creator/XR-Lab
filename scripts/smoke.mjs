@@ -217,6 +217,11 @@ try {
   assert(await page.getByRole('heading', { name: 'Tracking and Degrees of Freedom' }).count() > 0, 'Dashboard did not advance to the next unfinished lesson');
   assert(await page.getByText('4 / 4').count() === 1, 'Dashboard did not show the latest lesson score');
   await page.goto(routeUrl('/curriculum'), { waitUntil: 'domcontentloaded' });
+  const completedFirstLesson = page.locator('.lesson-row').filter({ hasText: 'Introduction to Immersive Technologies' });
+  assert(await completedFirstLesson.getByText('Completed').count() === 1, 'Lesson 01 completion badge missing');
+  await completedFirstLesson.getByRole('link', { name: 'Introduction to Immersive Technologies' }).click();
+  assert(await page.getByRole('heading', { name: 'Introduction to Immersive Technologies' }).count() === 1, 'Completed Lesson 01 cannot be reopened');
+  await page.goto(routeUrl('/curriculum'), { waitUntil: 'domcontentloaded' });
   assert(await page.locator('.lesson-row').filter({ hasText: 'Hardware and VR Headsets' }).getByRole('link', { name: 'Hardware and VR Headsets' }).count() === 1, 'Completed lesson cannot be reopened from curriculum');
 
   assert(errors.length === 0, `Browser errors: ${errors.join(' | ')}`);
