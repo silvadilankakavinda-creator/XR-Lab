@@ -19,7 +19,7 @@ With the dev server running, run `npm run smoke` to check routes, interactive de
 - `src/content/lesson01.ts` contains Lesson 01 as typed content blocks, separate from the rendering UI.
 - `src/content/questions.ts` contains the 15 assessment questions and explanations.
 - `src/content/week01.ts` contains Lessons 02–07; `src/content/week01Questions.ts` contains their four-question assessments.
-- `src/pages/Lesson.tsx` renders the reusable content blocks: text, diagrams, demos, comparison tables, case studies, activities, callouts, and references.
+- `src/pages/Lesson.tsx` routes Lesson 01 to its preserved page and Lessons 02–07 to `src/pages/LessonWeek01.tsx`. The new page renders text, video placeholders, activities, checks, and references.
 - `src/demos/Demos.tsx`, `src/demos/PlacementDemo.tsx`, and `src/demos/ModeDemo.tsx` contain the interactive simulations. The room and seat models load on demand.
 - `src/components/YouTubeBlock.tsx` loads lesson videos only after a learner presses Play.
 - `src/lib/storage.ts` handles browser-local progress, scores, checklist items, and notebook data.
@@ -32,7 +32,7 @@ There is no account or backend. Data is stored in this browser's LocalStorage. C
 ## Adding a lesson
 
 1. Add metadata to `lessons` in `src/content/registry.ts` and set `available: true` when it is ready.
-2. Create a content file following `src/content/lesson01.ts`. Divide it into sections with stable IDs and typed blocks.
+2. Create a content file following `src/content/week01.ts`. Divide it into sections with stable IDs and typed blocks. Keep Lesson 01 in its own file and page.
 3. Import the new content file in the registry and set the metadata entry's `content` field. The lesson route reads that registry entry without further changes.
 4. Add lesson-specific objectives to its registry entry and assessment questions to a content file. Wire the question set into `src/pages/Lesson.tsx` before setting the lesson available.
 

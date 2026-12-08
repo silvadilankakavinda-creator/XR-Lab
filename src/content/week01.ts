@@ -1,6 +1,9 @@
-import type { LessonSection } from './lesson01';
+import type { LessonBlock, LessonSection } from './lesson01';
 
-export const hardwareLesson: LessonSection[] = [
+export type WeekLessonBlock = LessonBlock | { type:'video-placeholder'; title:string; prompt:string };
+export type WeekLessonSection = Omit<LessonSection, 'blocks'> & { blocks:WeekLessonBlock[] };
+
+export const hardwareLesson: WeekLessonSection[] = [
   { id:'headset-anatomy', eyebrow:'01 / The device', title:'What is inside a headset?', lead:'A headset brings images, tracking, sound, and input together around a moving person.', blocks:[
     {type:'text', heading:'Follow the signal', body:['A VR headset places a display in front of each eye and uses lenses to make nearby pixels appear farther away. The application renders a slightly different view for each eye. Binocular disparity helps convey depth, while head tracking keeps the view aligned with the wearer’s movement.','Displays differ in resolution, refresh rate, brightness, and persistence. Higher numbers alone do not guarantee a better experience: lens clarity, software performance, fit, and the quality of tracking also matter.']},
     {type:'video-placeholder', title:'Headset teardown or labeled hardware tour', prompt:'Show the displays, lenses, tracking cameras, processor, and strap. Pause to identify which part senses motion and which part presents the image.'},
@@ -23,7 +26,7 @@ export const hardwareLesson: LessonSection[] = [
   ]},
 ];
 
-export const trackingLesson: LessonSection[] = [
+export const trackingLesson: WeekLessonSection[] = [
   { id:'pose', eyebrow:'01 / Pose', title:'Position and orientation', lead:'Tracking estimates where a device is and how it is turned relative to a reference space.', blocks:[
     {type:'text', heading:'Six ways to move', body:['Pitch, yaw, and roll describe rotation about three axes. Translation along X, Y, and Z describes movement through space. A 3DoF experience follows rotation; a 6DoF experience also follows position. The labels name tracked motion, not the quality of a particular sensor.','Pose is always relative to a reference space. A point can have different coordinates in a room, on a headset, and in a controller’s local space. Keeping those spaces explicit prevents objects from appearing to jump or drift.']},
     {type:'video-placeholder', title:'3DoF versus 6DoF demonstration', prompt:'Show a person turning in place, then leaning and stepping. Identify which motions change the view in each tracking mode.'},
@@ -46,7 +49,7 @@ export const trackingLesson: LessonSection[] = [
   ]},
 ];
 
-export const vrPipelineLesson: LessonSection[] = [
+export const vrPipelineLesson: WeekLessonSection[] = [
   { id:'vr-loop',eyebrow:'01 / The loop',title:'From movement to new pixels',lead:'A VR application repeatedly senses, updates, renders, and displays the world.',blocks:[
     {type:'text',heading:'One frame at a time',body:['Sensors report a new headset pose. The application updates the virtual camera and any moving objects, prepares a view for each eye, and sends images to the display. The next frame repeats this work. When the view follows head movement consistently, the virtual world can feel stable around the user.','Motion-to-photon latency is the time between movement and the corresponding visible update. A high or uneven delay can make the view feel disconnected. Refresh rate is a display capability; delivered frame rate is what the application achieves. Both timing and consistency matter.']},
     {type:'video-placeholder',title:'VR rendering pipeline animation',prompt:'Show the path from head pose to application update, left/right eye rendering, and display. Pause at each stage and ask where delay could be introduced.'},
@@ -66,7 +69,7 @@ export const vrPipelineLesson: LessonSection[] = [
   ]},
 ];
 
-export const arPipelineLesson: LessonSection[] = [
+export const arPipelineLesson: WeekLessonSection[] = [
   { id:'ar-view',eyebrow:'01 / Camera view',title:'Combine a real scene and digital content',lead:'AR must keep virtual content aligned with a changing physical view.',blocks:[
     {type:'text',heading:'The AR loop',body:['A camera captures the surroundings while motion sensors report changes in movement. The system estimates camera pose, interprets some parts of the environment, and renders digital content from the matching viewpoint. On a phone, the combined result appears over the live camera image.','The application should explain what it can actually detect. A drawn object on a camera image is not automatically anchored to the world; stable placement requires tracking and a meaningful spatial reference.']},
     {type:'video-placeholder',title:'AR tracking and placement demonstration',prompt:'Show feature tracking, plane detection, a placement tap, and the object remaining in place as the camera moves.'},
@@ -86,7 +89,7 @@ export const arPipelineLesson: LessonSection[] = [
   ]},
 ];
 
-export const perceptionLesson: LessonSection[] = [
+export const perceptionLesson: WeekLessonSection[] = [
   { id:'depth-cues',eyebrow:'01 / Perception',title:'How do we perceive a place?',lead:'Immersion depends on a consistent collection of sensory and interaction cues.',blocks:[
     {type:'text',heading:'Depth is not one signal',body:['Binocular disparity comes from the different views seen by each eye. Motion parallax comes from how nearby and distant objects shift as the observer moves. Perspective, occlusion, shading, and familiar size also help us understand depth. An XR system can render several of these cues, but inconsistency between them may reduce clarity.','Audio and interaction matter too. A sound apparently coming from a virtual object should update when the listener turns. An object that looks solid but cannot be touched or selected may break a user’s expectation.']},
     {type:'video-placeholder',title:'Depth cues and perception demonstration',prompt:'Compare binocular disparity, motion parallax, and occlusion. Ask which cues remain available on a flat monitor.'},
@@ -106,7 +109,7 @@ export const perceptionLesson: LessonSection[] = [
   ]},
 ];
 
-export const reviewLesson: LessonSection[] = [
+export const reviewLesson: WeekLessonSection[] = [
   { id:'concept-map',eyebrow:'01 / Connect',title:'Build a Week 01 concept map',lead:'Relate hardware, tracking, rendering, perception, and purpose.',blocks:[
     {type:'text',heading:'One experience, several systems',body:['A useful XR application starts with a task. Hardware presents images and receives input. Tracking estimates pose. Rendering updates the scene from that pose. Perception and comfort determine how people experience the result. Each layer can affect the others.','For example, an AR guide can fail because tracking drifts, because the overlay hides important physical information, or because instructions are difficult to read. A successful technical demo is only one part of a useful learning experience.']},
     {type:'activity',heading:'Draw the connections',steps:['Put a real task in the center of a page.','Connect it to hardware, sensing, rendering, interaction, perception, and evaluation.','For each connection, write one design choice and one possible failure.','Share the map with a teammate and compare what each of you emphasized.']},

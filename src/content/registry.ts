@@ -1,6 +1,6 @@
 import { lesson01, type LessonSection } from './lesson01';
-import { hardwareLesson, trackingLesson, vrPipelineLesson, arPipelineLesson, perceptionLesson, reviewLesson } from './week01';
-export type LessonMeta = { id: string; week: number; order: number; title: string; duration: number; description: string; available: boolean; content?:LessonSection[]; objectives?:string[] };
+import { hardwareLesson, trackingLesson, vrPipelineLesson, arPipelineLesson, perceptionLesson, reviewLesson, type WeekLessonSection } from './week01';
+export type LessonMeta = { id: string; week: number; order: number; title: string; duration: number; description: string; available: boolean; content?:LessonSection[]|WeekLessonSection[]; objectives?:string[] };
 export const weeks = [
   { number: 1, title: 'AR/VR Fundamentals', theme: 'Foundations', objective: 'Explain the technologies, the hardware, and the human factors behind immersive experiences.' },
   { number: 2, title: '3D Geometry & Spatial Computing', theme: 'Space', objective: 'Work with coordinate systems, transforms, 3D assets, and spatial data.' },

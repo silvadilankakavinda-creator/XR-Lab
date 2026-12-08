@@ -5,7 +5,6 @@ export type LessonBlock =
   | { type:'image'; src:string; alt:string; caption:string }
   | { type:'video'; src:string; title:string; caption:string; poster?:string }
   | { type:'youtube'; id:string; title:string; caption:string }
-  | { type:'video-placeholder'; title:string; prompt:string }
   | { type:'expander'; heading:string; summary:string; body:string }
   | { type:'checkpoint'; heading:string; question:string; options:string[]; correct:number; explanation:string }
   | { type:'diagram'; heading:string; kind:'pipeline'|'tracking'|'mr'; caption:string }
