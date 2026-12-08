@@ -248,3 +248,16 @@
 .mode-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 15px; background: #0b2635; }
 .mode-demo .demo-footer { font-size: 14px; }
 @media (max-width: 700px) { .mode-prompt { flex-basis: 100%; margin-left: 0; } .mode-demo .mode-hologram { top: 85px; } .mode-virtual-portal { right: 12%; width: 85px; height: 130px; } .mode-virtual-orb { left: 12%; width: 65px; height: 65px; } }
+
+.navigation-loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 45%, #1a3158 0, #101935 48%, #091b2a 100%); color: #fff; }
+.navigation-loader-content { position: relative; display: flex; flex-direction: column; align-items: center; min-width: min(280px, 80vw); text-align: center; }
+.navigation-loader-content::before { content: ''; position: absolute; top: -37px; width: 180px; height: 180px; border: 1px solid #7ee5eb6b; border-radius: 50%; box-shadow: 0 0 0 22px #7ee5eb0a, 0 0 55px #57d6df30; animation: navigation-loader-ring .65s ease-out both; }
+.navigation-loader-mark { position: relative; font-family: 'Poppins', sans-serif; font-size: 108px; font-weight: 800; letter-spacing: -.13em; line-height: 1; padding-right: .13em; animation: navigation-loader-mark .55s cubic-bezier(.2,.8,.2,1) both; }
+.navigation-loader-mark span { color: #ff8d78; }
+.navigation-loader-name { position: relative; margin-top: -3px; color: #8fe9ec; font-size: 15px; font-weight: 800; letter-spacing: .5em; padding-left: .5em; }
+.navigation-loader-line { width: 172px; height: 3px; margin-top: 40px; overflow: hidden; background: #83e3e947; }
+.navigation-loader-line span { display: block; width: 100%; height: 100%; transform-origin: left; background: linear-gradient(90deg, #72e2e8, #8f78ee, #ff8d78); animation: navigation-loader-progress .62s ease-in-out both; }
+.navigation-loader-content p { margin: 15px 0 0; color: #b8d8df; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
+@keyframes navigation-loader-mark { from { opacity: 0; transform: translateY(18px) scale(.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes navigation-loader-ring { from { opacity: 0; transform: scale(.7) rotate(-25deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes navigation-loader-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -224,8 +224,22 @@ try {
   await page.goto(routeUrl('/curriculum'), { waitUntil: 'domcontentloaded' });
   assert(await page.locator('.lesson-row').filter({ hasText: 'Hardware and VR Headsets' }).getByRole('link', { name: 'Hardware and VR Headsets' }).count() === 1, 'Completed lesson cannot be reopened from curriculum');
 
+  const navigationPage = await browser.newPage();
+  await navigationPage.goto(origin, { waitUntil: 'domcontentloaded' });
+  assert(await navigationPage.locator('.navigation-loader').count() === 0, 'Loader should not delay the first page load');
+  await navigationPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Curriculum' }).click();
+  await navigationPage.locator('.navigation-loader').waitFor({ state: 'visible' });
+  assert(await navigationPage.locator('.navigation-loader').getByText('LAB', { exact: true }).count() === 1, 'Animated XR Lab logo missing');
+  assert(await navigationPage.locator('main').getAttribute('aria-busy') === 'true', 'Page is not marked busy during navigation');
+  await navigationPage.locator('.navigation-loader').waitFor({ state: 'detached', timeout: 3000 });
+  assert(await navigationPage.getByRole('heading', { name: 'AR/VR Fundamentals' }).count() === 1, 'Navigation did not finish on curriculum');
+  await navigationPage.emulateMedia({ reducedMotion: 'reduce' });
+  await navigationPage.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'My learning' }).click();
+  assert(await navigationPage.locator('.navigation-loader').count() === 0, 'Reduced-motion navigation should skip the animated loader');
+  await navigationPage.close();
+
   assert(errors.length === 0, `Browser errors: ${errors.join(' | ')}`);
-  console.log('Smoke test passed: routes, all Week 01 lessons, demos, assessments, persistence, mobile layout, font and reduced motion.');
+  console.log('Smoke test passed: routes, navigation loader, all Week 01 lessons, demos, assessments, persistence, mobile layout, font and reduced motion.');
 } finally {
   await browser.close();
 }
