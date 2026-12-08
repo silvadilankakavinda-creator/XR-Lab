@@ -32,6 +32,8 @@
 .week-heading p { font-size: 16px; }
 .lesson-row-meta { font-size: 13px; }
 .lesson-row h3 { font-size: 22px; }
+.lesson-title-link { color: inherit; text-decoration: none; }
+.lesson-title-link:hover,.lesson-title-link:focus-visible { color: #0b7988; text-decoration: underline; }
 .lesson-row p { font-size: 15px; }
 .complete-badge { font-size: 13px; }
 
@@ -193,6 +195,14 @@
 @media (max-width: 640px) { .demo-guidance { display: block; padding: 12px; } .demo-guidance strong { display: block; margin-bottom: 4px; } .slider-endpoints { font-size: 11px; } .stereo-demo { padding: 12px; } .eye-view { padding: 8px; } .eye-scene { height: 150px; } .eye-back { height: 65px; } .eye-object { font-size: 74px; left: calc(50% - 30px); } }
 
 .lesson-youtube { margin: 65px 0; background: #0b2635; color: #e9f7fa; }
+.lesson-video-placeholder { display: grid; grid-template-columns: minmax(190px, 35%) 1fr; margin: 65px 0; background: #122d3d; color: #e9f7fa; border: 1px solid #5ed4df; }
+.lesson-video-placeholder-frame { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 230px; background: radial-gradient(circle at center, #286476, #10263e 70%); color: #8fe9ec; }
+.lesson-video-placeholder-frame span,.lesson-video-placeholder-copy>span { font-size: 13px; font-weight: 800; letter-spacing: .14em; }
+.lesson-video-placeholder-copy { align-self: center; padding: 26px 32px; }
+.lesson-video-placeholder-copy>span { color: #83e3e9; }
+.lesson-video-placeholder-copy h3 { margin: 12px 0; color: #fff; font-size: clamp(22px, 2.4vw, 30px); }
+.lesson-video-placeholder-copy p { margin: 0; color: #d2e6ea; font-size: 17px; line-height: 1.6; }
+@media (max-width: 640px) { .lesson-video-placeholder { grid-template-columns: 1fr; margin: 40px 0; } .lesson-video-placeholder-frame { min-height: 170px; } .lesson-video-placeholder-copy { padding: 22px; } }
 .lesson-youtube-head { padding: 20px 24px 16px; }
 .lesson-youtube-head span { color: #83e3e9; font-size: 13px; font-weight: 800; letter-spacing: .14em; }
 .lesson-youtube-head h3 { margin: 7px 0 0; color: #fff; font-size: clamp(21px, 2.4vw, 30px); }

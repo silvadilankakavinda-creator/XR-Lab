@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-export type Progress = { completed:string[]; scores:Record<string,number>; checklist:string[] };
+export type Progress = { completed:string[]; scores:Record<string,number>; checklist:string[]; lastAssessedLesson?:string };
 const defaultProgress:Progress = { completed:[], scores:{}, checklist:[] };
 export function useStoredState<T>(key:string, initial:T):[T,(value:T|((previous:T)=>T))=>void]{
   const read=():T=>{ try { const saved=localStorage.getItem(key); return saved?JSON.parse(saved) as T:initial; } catch { return initial; } };

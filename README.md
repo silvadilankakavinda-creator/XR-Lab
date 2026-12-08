@@ -1,6 +1,6 @@
 # XR Lab
 
-An interactive XR learning platform for a nine-member university research team. Lesson 01 is available; the remaining lessons in the four-week roadmap are marked coming soon.
+An interactive XR learning platform for a nine-member university research team. All seven Week 01 lessons are available. Weeks 02–04 remain on the roadmap.
 
 ## Run locally
 
@@ -18,6 +18,7 @@ With the dev server running, run `npm run smoke` to check routes, interactive de
 - `src/content/registry.ts` is the central lesson and week registry.
 - `src/content/lesson01.ts` contains Lesson 01 as typed content blocks, separate from the rendering UI.
 - `src/content/questions.ts` contains the 15 assessment questions and explanations.
+- `src/content/week01.ts` contains Lessons 02–07; `src/content/week01Questions.ts` contains their four-question assessments.
 - `src/pages/Lesson.tsx` renders the reusable content blocks: text, diagrams, demos, comparison tables, case studies, activities, callouts, and references.
 - `src/demos/Demos.tsx`, `src/demos/PlacementDemo.tsx`, and `src/demos/ModeDemo.tsx` contain the interactive simulations. The room and seat models load on demand.
 - `src/components/YouTubeBlock.tsx` loads lesson videos only after a learner presses Play.
@@ -33,7 +34,9 @@ There is no account or backend. Data is stored in this browser's LocalStorage. C
 1. Add metadata to `lessons` in `src/content/registry.ts` and set `available: true` when it is ready.
 2. Create a content file following `src/content/lesson01.ts`. Divide it into sections with stable IDs and typed blocks.
 3. Import the new content file in the registry and set the metadata entry's `content` field. The lesson route reads that registry entry without further changes.
-4. Adapt the Lesson 01-specific hero, objectives, and assessment in `src/pages/Lesson.tsx` before publishing another lesson. Add its questions in a separate content file if it needs a knowledge check.
+4. Add lesson-specific objectives to its registry entry and assessment questions to a content file. Wire the question set into `src/pages/Lesson.tsx` before setting the lesson available.
+
+Lessons 02–07 contain labeled video placeholders. Replace a `{ type: 'video-placeholder', title, prompt }` block in `src/content/week01.ts` with `{ type: 'youtube', id: 'VIDEO_ID', title, caption }` once you choose a video. Use only the ID after `youtu.be/` and before any `?` in the URL.
 
 `docs/LESSON_TEMPLATE.md` provides a copyable content outline.
 

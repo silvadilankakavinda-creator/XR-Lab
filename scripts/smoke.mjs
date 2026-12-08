@@ -185,8 +185,42 @@ try {
   assert(await noWebGL.locator('.placement-demo').getByText('3D preview unavailable').count() === 1, 'Seat fallback missing without WebGL');
   await noWebGL.close();
 
+  const newLessons = [
+    ['hardware-and-headsets', 'Hardware and VR Headsets'],
+    ['tracking-and-degrees-of-freedom', 'Tracking and Degrees of Freedom'],
+    ['how-virtual-reality-works', 'How Virtual Reality Works'],
+    ['how-augmented-reality-works', 'How Augmented Reality Works'],
+    ['human-perception-and-immersion', 'Human Perception and Immersion'],
+    ['weekly-review', 'Weekly Review and Discussion'],
+  ];
+  for (const [slug, title] of newLessons) {
+    await page.goto(routeUrl(`/lesson/${slug}`), { waitUntil: 'domcontentloaded' });
+    assert(await page.getByRole('heading', { name: title, exact: true }).count() === 1, `${title} route missing`);
+    assert(await page.locator('.lesson-section').count() === 4, `${title} needs four chapters`);
+    assert(await page.locator('.lesson-video-placeholder').count() >= 1, `${title} video placeholder missing`);
+    assert(await page.locator('.lesson-objectives li').count() === 3, `${title} objectives missing`);
+    assert(await page.locator('#assessment .assessment-top').getByText('Question 1 of 4').count() === 1, `${title} assessment missing`);
+  }
+  await page.goto(routeUrl('/lesson/hardware-and-headsets'), { waitUntil: 'domcontentloaded' });
+  for (const answers of [[0], [0], [0, 1, 2], [1]]) {
+    for (const answer of answers) await page.locator('#assessment .option').nth(answer).click();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.locator('#assessment .feedback.yes').waitFor();
+    await page.getByRole('button', { name: /Next question|See results/ }).click();
+  }
+  assert(await page.locator('#assessment .result-panel h3').textContent() === '4 / 4', 'Hardware assessment result incorrect');
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('xr-lab-progress-v1')).scores['hardware-and-headsets']) === 4, 'Hardware assessment score did not save under its lesson');
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('xr-lab-progress-v1')).lastAssessedLesson) === 'hardware-and-headsets', 'Latest assessment was not recorded');
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('xr-lab-progress-v1')).scores['introduction-to-immersive-technologies']) !== undefined, 'Lesson 01 score was overwritten');
+  await page.getByRole('button', { name: 'Mark as complete' }).click();
+  await page.goto(routeUrl('/dashboard'), { waitUntil: 'domcontentloaded' });
+  assert(await page.getByRole('heading', { name: 'Tracking and Degrees of Freedom' }).count() > 0, 'Dashboard did not advance to the next unfinished lesson');
+  assert(await page.getByText('4 / 4').count() === 1, 'Dashboard did not show the latest lesson score');
+  await page.goto(routeUrl('/curriculum'), { waitUntil: 'domcontentloaded' });
+  assert(await page.locator('.lesson-row').filter({ hasText: 'Hardware and VR Headsets' }).getByRole('link', { name: 'Hardware and VR Headsets' }).count() === 1, 'Completed lesson cannot be reopened from curriculum');
+
   assert(errors.length === 0, `Browser errors: ${errors.join(' | ')}`);
-  console.log('Smoke test passed: routes, demos, assessment, persistence, mobile layout, font and reduced motion.');
+  console.log('Smoke test passed: routes, all Week 01 lessons, demos, assessments, persistence, mobile layout, font and reduced motion.');
 } finally {
   await browser.close();
 }
